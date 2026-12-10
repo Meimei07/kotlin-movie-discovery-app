@@ -81,7 +81,7 @@ fun NowPlayingItem(movie: MovieModel, onClick: (MovieModel) -> Unit) {
                     Text(
                         text = "${round(movie.rating)}/10 IMDb",
                         fontSize = 12.sp,
-                        color = Color.Gray,
+                        color = Color.LightGray,
                         modifier = Modifier.padding(start = 5.dp)
                     )
                 }

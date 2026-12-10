@@ -106,7 +106,7 @@ fun PopularItem(movie: MovieModel, genres: List<GenreModel>, onClick: (MovieMode
                                 fontSize = 10.sp,
                                 modifier = Modifier
                                     .padding(end = 5.dp)
-                                    .background(Color.LightGray, RoundedCornerShape(10.dp))
+                                    .background(Color(0xFF4A4949), RoundedCornerShape(10.dp))
                                     .padding(horizontal = 8.dp),
                             )
                         }
@@ -124,7 +124,7 @@ fun PopularItem(movie: MovieModel, genres: List<GenreModel>, onClick: (MovieMode
                 Text(
                     text = movie.releaseDate ?: "Unknown date",
                     fontSize = 12.sp,
-                    color = Color.Gray,
+                    color = Color.LightGray,
                     modifier = Modifier.padding(start = 5.dp)
                 )
             }
