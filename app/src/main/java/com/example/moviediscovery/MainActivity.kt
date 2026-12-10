@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -24,11 +25,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.moviediscovery.ui.home.HomeScreen
+import com.example.moviediscovery.ui.movieDetails.MovieDetailsScreen
 import com.example.moviediscovery.ui.theme.MovieDiscoveryTheme
 
 class MainActivity : ComponentActivity() {
@@ -41,6 +45,7 @@ class MainActivity : ComponentActivity() {
             MovieDiscoveryTheme {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
+                    contentWindowInsets = WindowInsets(0, 0, 0, 0),
                     bottomBar = {
                       BottomBar(navController)
                     },
@@ -66,7 +71,14 @@ fun MainApp(navController: NavHostController, modifier: Modifier) {
         startDestination = "home",
         modifier = modifier,
     ) {
-        composable(route = "home") { HomeScreen() }
+        composable(route = "home") { HomeScreen(navController) }
+        composable(
+            route = "movie-details/{id}",
+            arguments = listOf(navArgument("id") { type = NavType.IntType }),
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getInt("id")
+            MovieDetailsScreen(navController, id)
+        }
     }
 }
 

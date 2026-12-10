@@ -1,0 +1,55 @@
+package com.example.moviediscovery.ui.movieDetails
+
+import android.util.Log
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.moviediscovery.models.MovieDetailsModel
+import com.example.moviediscovery.movieApi
+import com.google.gson.annotations.SerializedName
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+sealed interface MovieDetailsUiState {
+    object Loading: MovieDetailsUiState
+    data class Success(val data: MovieDetailsModel): MovieDetailsUiState
+    data class Error(@SerializedName("status_message") val message: String): MovieDetailsUiState
+}
+
+class MovieDetailsViewModel: ViewModel() {
+    private val _uiState = MutableStateFlow<MovieDetailsUiState>(MovieDetailsUiState.Loading)
+    val uiState: StateFlow<MovieDetailsUiState> = _uiState.asStateFlow()
+
+    fun fetchMovieDetails(id: Int) {
+        _uiState.value = MovieDetailsUiState.Loading
+
+        viewModelScope.launch {
+            try {
+                val res = movieApi.getMovieDetails(id, "117006a59d13e8c8c5a2f440b87f501e")
+                val movieDetails = MovieDetailsModel(
+                    id = id,
+                    title = res.title,
+                    overview = res.overview,
+                    genres = res.genres,
+                    duration = res.duration,
+                    backdropPath = res.backdropPath,
+                    posterPath = res.posterPath,
+                    releasedDate = res.releasedDate,
+                    rating = res.rating,
+                    casts = res.credits.cast,
+                    crews = res.credits.crew.filter { c -> c.job.contains("Producer") || c.job.contains("Director") || c.job.contains("Writer") },
+                    trailer = res.videos.results.find { v -> v.type == "Trailer" && v.site == "YouTube" }?.key ?: "",
+                    budget = res.budget,
+                    revenue = res.revenue,
+                    reviews = res.reviews.results,
+                )
+                _uiState.value = MovieDetailsUiState.Success(movieDetails)
+                Log.d("Fetch details", "details: " + res.title)
+            } catch (e: Exception) {
+                Log.e("Fetch", e.message.toString())
+                _uiState.value = MovieDetailsUiState.Error("Failed to fetch movie details: " + e.message)
+            }
+        }
+    }
+}

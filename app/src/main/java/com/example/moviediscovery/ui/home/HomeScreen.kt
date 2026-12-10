@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,6 +23,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -33,18 +35,33 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
 import com.example.moviediscovery.R
 
 @Composable
-fun HomeScreen(viewModel: HomeViewModel = viewModel()) {
+fun HomeScreen(
+    navController: NavHostController,
+    viewModel: HomeViewModel = viewModel(),
+    modifier: Modifier = Modifier,
+) {
     val nowPlayingState by viewModel.nowPlayingUiState.collectAsState()
     val popularState by viewModel.popularUiState.collectAsState()
     val genreState by viewModel.genreUiState.collectAsState()
     val genres = (genreState as? GenreUiState.Success)?.data?.genres.orEmpty()
 
+    LaunchedEffect(viewModel) {
+        viewModel.event.collect { event ->
+            when(event) {
+                is HomeViewModel.UiEvent.NavigateToDetails -> {
+                    navController.navigate("movie-details/${event.id}")
+                }
+            }
+        }
+    }
+
     // LazyColumn so the screen can scroll. A plain Column can't scroll,
     // so the Popular list would be cut off at the bottom.
-    LazyColumn() {
+    LazyColumn(modifier = modifier.statusBarsPadding()) {
         // Header
         item {
             Box(
@@ -115,8 +132,8 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel()) {
                 }
 
                 is NowPlayingUiState.Success -> {
-                    NowPlayingList(currentState.data.results) { movie ->
-                        Log.d("Click", "now playing movie: " + movie.title)
+                    NowPlayingList(currentState.data.results) {
+                        viewModel.onMovieClick(it.id)
                     }
                 }
 
@@ -170,8 +187,8 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel()) {
                 }
 
                 is PopularUiState.Success -> {
-                    PopularList(currentState.data.results, genres) { movie ->
-                        Log.d("Click", "popular movie: " + movie.title)
+                    PopularList(currentState.data.results, genres) {
+                        viewModel.onMovieClick(it.id)
                     }
                 }
 

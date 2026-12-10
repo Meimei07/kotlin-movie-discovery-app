@@ -1,15 +1,48 @@
 package com.example.moviediscovery
 
+import com.example.moviediscovery.models.CastModel
+import com.example.moviediscovery.models.CrewModel
 import com.example.moviediscovery.models.GenreModel
 import com.example.moviediscovery.models.MovieModel
+import com.example.moviediscovery.models.ReviewModel
+import com.example.moviediscovery.models.TrailerModel
 import com.google.gson.annotations.SerializedName
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.GET
+import retrofit2.http.Path
 import retrofit2.http.Query
 
-data class MovieResponse(val page: Int, @SerializedName("total_pages") val totalPages: Int, val results: List<MovieModel>)
+data class MovieResponse(
+    val page: Int,
+    @SerializedName("total_pages") val totalPages: Int,
+    val results: List<MovieModel>
+)
 data class GenreResponse(val genres: List<GenreModel>)
+data class MovieDetailsResponse(
+    val id: Int,
+    val title: String,
+    val overview: String?,
+    val genres: List<GenreModel>,
+    val status: String,
+    val credits: Credit,
+    val videos: Video,
+    val budget: Long?,
+    val revenue: Long?,
+    val reviews: ReviewResponse,
+    @SerializedName("runtime") val duration: Int,
+    @SerializedName("backdrop_path") val backdropPath: String?,
+    @SerializedName("poster_path") val posterPath: String?,
+    @SerializedName("release_date") val releasedDate: String?,
+    @SerializedName("vote_average") val rating: Double,
+)
+data class Credit(val cast: List<CastModel>, val crew: List<CrewModel> )
+data class Video (val results: List<TrailerModel>)
+data class ReviewResponse(
+    val page: Int,
+    @SerializedName("total_pages") val totalPages: Int,
+    val results: List<ReviewModel>
+)
 
 interface MovieApi {
     @GET("movie/now_playing")
@@ -26,6 +59,9 @@ interface MovieApi {
 
     @GET("genre/movie/list")
     suspend fun getGenres(@Query("api_key") key: String): GenreResponse
+
+    @GET("movie/{id}?append_to_response=credits,crews,videos,reviews")
+    suspend fun getMovieDetails(@Path("id") id: Int, @Query("api_key") key: String): MovieDetailsResponse
 }
 
 val retrofit = Retrofit.Builder()

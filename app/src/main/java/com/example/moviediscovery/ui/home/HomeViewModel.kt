@@ -7,9 +7,11 @@ import com.example.moviediscovery.GenreResponse
 import com.example.moviediscovery.MovieResponse
 import com.example.moviediscovery.movieApi
 import com.google.gson.annotations.SerializedName
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 
@@ -32,6 +34,11 @@ sealed interface GenreUiState {
 }
 
 class HomeViewModel: ViewModel() {
+
+    sealed interface UiEvent {
+        data class NavigateToDetails(val id: Int): UiEvent
+    }
+
     private val _nowPlayingUiState = MutableStateFlow<NowPlayingUiState>(NowPlayingUiState.Loading)
     val nowPlayingUiState: StateFlow<NowPlayingUiState> = _nowPlayingUiState.asStateFlow()
 
@@ -40,6 +47,9 @@ class HomeViewModel: ViewModel() {
 
     private val _genreUiState = MutableStateFlow<GenreUiState>(GenreUiState.Loading)
     val genreUiState: StateFlow<GenreUiState> = _genreUiState.asStateFlow()
+
+    private val _event = Channel<UiEvent>()
+    val event = _event.receiveAsFlow()
 
     init {
         fetchGenre()
@@ -86,6 +96,12 @@ class HomeViewModel: ViewModel() {
                 Log.e("Failed to fetch genre", e.message.toString())
                 _genreUiState.value = GenreUiState.Error("Failed to fetch genre: " + e.message)
             }
+        }
+    }
+
+    fun onMovieClick(id: Int) {
+        viewModelScope.launch {
+            _event.send(UiEvent.NavigateToDetails(id))
         }
     }
 }
