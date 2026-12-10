@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -27,56 +28,119 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun HomeScreen(viewModel: HomeViewModel = viewModel()) {
-    val state by viewModel.uiState.collectAsState()
+    val nowPlayingState by viewModel.nowPlayingUiState.collectAsState()
+    val popularState by viewModel.popularUiState.collectAsState()
+    val genreState by viewModel.genreUiState.collectAsState()
+    val genres = (genreState as? GenreUiState.Success)?.data?.genres.orEmpty()
 
-    Column() {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 15.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(text = "Now Playing")
-
-            Text(
-                text = "See all",
-                fontSize = 12.sp,
+    // LazyColumn so the screen can scroll. A plain Column can't scroll,
+    // so the Popular list would be cut off at the bottom.
+    LazyColumn() {
+        // Now Playing Movies
+        item {
+            Row(
                 modifier = Modifier
-                    .clickable {
+                    .fillMaxWidth()
+                    .padding(horizontal = 15.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(text = "Now Playing")
 
-                    }
-                    .border(
-                        width = 1.dp,
-                        color = Color.Gray,
-                        shape = RoundedCornerShape(8.dp)
-                    )
-                    .padding(horizontal = 10.dp, vertical = 2.dp)
-            )
-        }
+                Text(
+                    text = "See all",
+                    fontSize = 12.sp,
+                    modifier = Modifier
+                        .clickable {
 
-        when(val currentState = state) {
-            is NowPlayingUiState.Loading -> {
-                NowPlayingSkeleton()
+                        }
+                        .border(
+                            width = 1.dp,
+                            color = Color.Gray,
+                            shape = RoundedCornerShape(8.dp)
+                        )
+                        .padding(horizontal = 10.dp, vertical = 2.dp)
+                )
             }
 
-            is NowPlayingUiState.Success -> {
-                NowPlayingList(currentState.data.results) { movie ->
-                    Log.d("Click", "now playing movie: " + movie.title)
+            when(val currentState = nowPlayingState) {
+                is NowPlayingUiState.Loading -> {
+                    NowPlayingSkeleton()
+                }
+
+                is NowPlayingUiState.Success -> {
+                    NowPlayingList(currentState.data.results) { movie ->
+                        Log.d("Click", "now playing movie: " + movie.title)
+                    }
+                }
+
+                is NowPlayingUiState.Error -> {
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Text("Error: ${currentState.message}", color = MaterialTheme.colorScheme.error)
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Button(onClick = { viewModel.fetchNowPlayingMovies() }) {
+                            Text("Retry")
+                        }
+                    }
                 }
             }
+        }
 
-            is NowPlayingUiState.Error -> {
-                Column(
-                    modifier = Modifier.fillMaxSize(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Text("Error: ${currentState.message}", color = MaterialTheme.colorScheme.error)
+        // Popular Movies
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 15.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(text = "Popular")
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "See all",
+                    fontSize = 12.sp,
+                    modifier = Modifier
+                        .clickable {
 
-                    Button(onClick = { viewModel.fetchNowPlayingMovies() }) {
-                        Text("Retry")
+                        }
+                        .border(
+                            width = 1.dp,
+                            color = Color.Gray,
+                            shape = RoundedCornerShape(8.dp)
+                        )
+                        .padding(horizontal = 10.dp, vertical = 2.dp)
+                )
+            }
+
+            when(val currentState = popularState) {
+                is PopularUiState.Loading -> {
+                    PopularSkeleton()
+                }
+
+                is PopularUiState.Success -> {
+                    PopularList(currentState.data.results, genres) { movie ->
+                        Log.d("Click", "popular movie: " + movie.title)
+                    }
+                }
+
+                is PopularUiState.Error -> {
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Text("Error: ${currentState.message}", color = MaterialTheme.colorScheme.error)
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Button(onClick = { viewModel.fetchPopular() }) {
+                            Text("Retry")
+                        }
                     }
                 }
             }

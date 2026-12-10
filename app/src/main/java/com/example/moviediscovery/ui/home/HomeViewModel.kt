@@ -3,6 +3,7 @@ package com.example.moviediscovery.ui.home
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.moviediscovery.GenreResponse
 import com.example.moviediscovery.MovieResponse
 import com.example.moviediscovery.movieApi
 import com.google.gson.annotations.SerializedName
@@ -11,30 +12,79 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+
 sealed interface NowPlayingUiState {
     object Loading: NowPlayingUiState
     data class Success(val data: MovieResponse): NowPlayingUiState
     data class Error(@SerializedName("status_message") val message: String): NowPlayingUiState
 }
 
+sealed interface PopularUiState {
+    object Loading: PopularUiState
+    data class Success(val data: MovieResponse): PopularUiState
+    data class Error(@SerializedName("status_message") val message: String): PopularUiState
+}
+
+sealed interface GenreUiState {
+    object Loading: GenreUiState
+    data class Success(val data: GenreResponse): GenreUiState
+    data class Error(@SerializedName("status_message") val message: String): GenreUiState
+}
+
 class HomeViewModel: ViewModel() {
-    private val _uiState = MutableStateFlow<NowPlayingUiState>(NowPlayingUiState.Loading)
-    val uiState: StateFlow<NowPlayingUiState> = _uiState.asStateFlow()
+    private val _nowPlayingUiState = MutableStateFlow<NowPlayingUiState>(NowPlayingUiState.Loading)
+    val nowPlayingUiState: StateFlow<NowPlayingUiState> = _nowPlayingUiState.asStateFlow()
+
+    private val _popularUiState = MutableStateFlow<PopularUiState>(PopularUiState.Loading)
+    val popularUiState: StateFlow<PopularUiState> = _popularUiState.asStateFlow()
+
+    private val _genreUiState = MutableStateFlow<GenreUiState>(GenreUiState.Loading)
+    val genreUiState: StateFlow<GenreUiState> = _genreUiState.asStateFlow()
 
     init {
+        fetchGenre()
         fetchNowPlayingMovies()
+        fetchPopular()
     }
 
     fun fetchNowPlayingMovies() {
-        _uiState.value = NowPlayingUiState.Loading
+        _nowPlayingUiState.value = NowPlayingUiState.Loading
 
         viewModelScope.launch {
             try {
                 val res = movieApi.getNowPlaying(1, "117006a59d13e8c8c5a2f440b87f501e");
-                _uiState.value = NowPlayingUiState.Success(res)
+                _nowPlayingUiState.value = NowPlayingUiState.Success(res)
             } catch (e: Exception) {
                 Log.e("Failed to fetch now playing", e.message.toString())
-                _uiState.value = NowPlayingUiState.Error("Failed to fetch now playing: " + e.message)
+                _nowPlayingUiState.value = NowPlayingUiState.Error("Failed to fetch now playing: " + e.message)
+            }
+        }
+    }
+
+    fun fetchPopular() {
+        _popularUiState.value = PopularUiState.Loading
+
+        viewModelScope.launch {
+            try {
+                val res = movieApi.getPopular(1, "117006a59d13e8c8c5a2f440b87f501e");
+                _popularUiState.value = PopularUiState.Success(res)
+            } catch (e: Exception) {
+                Log.e("Failed to fetch popular", e.message.toString())
+                _popularUiState.value = PopularUiState.Error("Failed to fetch popular: " + e.message)
+            }
+        }
+    }
+
+    fun fetchGenre() {
+        _genreUiState.value = GenreUiState.Loading
+
+        viewModelScope.launch {
+            try {
+                val res = movieApi.getGenres("117006a59d13e8c8c5a2f440b87f501e")
+                _genreUiState.value = GenreUiState.Success(res)
+            } catch (e: Exception) {
+                Log.e("Failed to fetch genre", e.message.toString())
+                _genreUiState.value = GenreUiState.Error("Failed to fetch genre: " + e.message)
             }
         }
     }

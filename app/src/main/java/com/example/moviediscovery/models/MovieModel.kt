@@ -10,3 +10,8 @@ data class MovieModel(
     @SerializedName("vote_average") val rating: Double,
     @SerializedName("poster_path") val posterPath: String?
 )
+
+data class GenreModel(
+    val id: Int,
+    val name: String
+)
