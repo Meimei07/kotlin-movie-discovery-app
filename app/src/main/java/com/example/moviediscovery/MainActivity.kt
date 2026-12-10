@@ -4,12 +4,15 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -26,7 +29,14 @@ class MainActivity : ComponentActivity() {
 
             MovieDiscoveryTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    MainApp(navController, modifier = Modifier.padding(innerPadding))
+                    ProvideTextStyle(value = LocalTextStyle.current.copy(color = Color.White)) {
+                        MainApp(
+                            navController,
+                            modifier = Modifier
+                                .padding(innerPadding)
+                                .background(Color.Black)
+                        )
+                    }
                 }
             }
         }
@@ -41,13 +51,5 @@ fun MainApp(navController: NavHostController, modifier: Modifier) {
         modifier = modifier,
     ) {
         composable(route = "home") { HomeScreen() }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    MovieDiscoveryTheme {
-
     }
 }
