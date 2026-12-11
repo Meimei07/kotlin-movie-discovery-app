@@ -6,9 +6,11 @@ import androidx.lifecycle.viewModelScope
 import com.example.moviediscovery.models.MovieDetailsModel
 import com.example.moviediscovery.movieApi
 import com.google.gson.annotations.SerializedName
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 sealed interface MovieDetailsUiState {
@@ -18,8 +20,16 @@ sealed interface MovieDetailsUiState {
 }
 
 class MovieDetailsViewModel: ViewModel() {
+
+    sealed interface UiEvent {
+        data class NavigateToAllReviews(val movieId: Int): UiEvent
+    }
+
     private val _uiState = MutableStateFlow<MovieDetailsUiState>(MovieDetailsUiState.Loading)
     val uiState: StateFlow<MovieDetailsUiState> = _uiState.asStateFlow()
+
+    private val _event = Channel<UiEvent>()
+    val event = _event.receiveAsFlow()
 
     fun fetchMovieDetails(id: Int) {
         _uiState.value = MovieDetailsUiState.Loading
@@ -50,6 +60,12 @@ class MovieDetailsViewModel: ViewModel() {
                 Log.e("Fetch", e.message.toString())
                 _uiState.value = MovieDetailsUiState.Error("Failed to fetch movie details: " + e.message)
             }
+        }
+    }
+
+    fun onAllReviewsClick(movieId: Int) {
+        viewModelScope.launch {
+            _event.send(UiEvent.NavigateToAllReviews(movieId))
         }
     }
 }

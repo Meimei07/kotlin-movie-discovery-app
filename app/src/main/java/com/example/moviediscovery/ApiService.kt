@@ -61,7 +61,17 @@ interface MovieApi {
     suspend fun getGenres(@Query("api_key") key: String): GenreResponse
 
     @GET("movie/{id}?append_to_response=credits,crews,videos,reviews")
-    suspend fun getMovieDetails(@Path("id") id: Int, @Query("api_key") key: String): MovieDetailsResponse
+    suspend fun getMovieDetails(
+        @Path("id") id: Int,
+        @Query("api_key") key: String
+    ): MovieDetailsResponse
+
+    @GET("movie/{id}/reviews")
+    suspend fun getReviews(
+        @Path("id") id: Int,
+        @Query("page") page: Int,
+        @Query("api_key") key: String
+    ): ReviewResponse
 }
 
 val retrofit = Retrofit.Builder()

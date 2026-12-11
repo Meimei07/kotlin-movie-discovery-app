@@ -4,10 +4,17 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.NavigationBar
@@ -18,11 +25,15 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -33,6 +44,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.moviediscovery.ui.home.HomeScreen
 import com.example.moviediscovery.ui.movieDetails.MovieDetailsScreen
+import com.example.moviediscovery.ui.review.AllReviewsScreen
 import com.example.moviediscovery.ui.theme.MovieDiscoveryTheme
 
 class MainActivity : ComponentActivity() {
@@ -46,6 +58,9 @@ class MainActivity : ComponentActivity() {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     contentWindowInsets = WindowInsets(0, 0, 0, 0),
+                    topBar = {
+                        TopBar(navController)
+                    },
                     bottomBar = {
                       BottomBar(navController)
                     },
@@ -79,6 +94,47 @@ fun MainApp(navController: NavHostController, modifier: Modifier) {
             val id = backStackEntry.arguments?.getInt("id")
             MovieDetailsScreen(navController, id)
         }
+        composable(
+            route = "reviews/{movie_id}",
+            arguments = listOf(navArgument("movie_id") { type = NavType.IntType }),
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getInt("movie_id")
+            AllReviewsScreen(id)
+        }
+    }
+}
+
+@Composable
+fun TopBar(navController: NavHostController) {
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+
+    if(currentRoute != "reviews/{movie_id}") return
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color.Black)
+            .statusBarsPadding()
+            .padding(horizontal = 15.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Image(
+            painter = painterResource(R.drawable.arrow_left),
+            contentDescription = "Back",
+            colorFilter = ColorFilter.tint(Color.White),
+            modifier = Modifier
+                .size(28.dp)
+                .clip(CircleShape)
+                .clickable { navController.popBackStack() },
+        )
+        Text(
+            text = "All reviews",
+            color = Color.White,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(start = 15.dp),
+        )
     }
 }
 

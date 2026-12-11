@@ -77,6 +77,16 @@ fun MovieDetailsScreen(navController: NavController, movieId: Int?) {
         viewModel.fetchMovieDetails(movieId)
     }
 
+    LaunchedEffect(viewModel) {
+        viewModel.event.collect { event ->
+            when(event) {
+                is MovieDetailsViewModel.UiEvent.NavigateToAllReviews -> {
+                    navController.navigate("reviews/${event.movieId}")
+                }
+            }
+        }
+    }
+
     ProvideTextStyle(value = LocalTextStyle.current.copy(fontSize = 14.sp)) {
         Column(
             modifier = Modifier
@@ -632,7 +642,7 @@ fun MovieDetailsScreen(navController: NavController, movieId: Int?) {
                                         text = "See all reviews",
                                         fontSize = 12.sp,
                                         modifier = Modifier.clickable {
-                                            movie?.id?.let { id -> handleSeeAllReviewsClick(navController, id) }
+                                            movie?.id?.let { id -> viewModel.onAllReviewsClick(id) }
                                         }
                                     )
                                     Icon(
