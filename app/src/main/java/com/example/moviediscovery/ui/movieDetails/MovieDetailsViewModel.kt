@@ -23,6 +23,8 @@ class MovieDetailsViewModel: ViewModel() {
 
     sealed interface UiEvent {
         data class NavigateToAllReviews(val movieId: Int): UiEvent
+        data class NavigateToAllCasts(val movieId: Int): UiEvent
+        data class NavigateToAllCrews(val movieId: Int): UiEvent
     }
 
     private val _uiState = MutableStateFlow<MovieDetailsUiState>(MovieDetailsUiState.Loading)
@@ -66,6 +68,18 @@ class MovieDetailsViewModel: ViewModel() {
     fun onAllReviewsClick(movieId: Int) {
         viewModelScope.launch {
             _event.send(UiEvent.NavigateToAllReviews(movieId))
+        }
+    }
+
+    fun onAllCastsClick(movieId: Int) {
+        viewModelScope.launch {
+            _event.send(UiEvent.NavigateToAllCasts(movieId))
+        }
+    }
+
+    fun onAllCrewsClick(movieId: Int) {
+        viewModelScope.launch {
+            _event.send(UiEvent.NavigateToAllCrews(movieId))
         }
     }
 }

@@ -86,10 +86,7 @@ fun AllReviewsScreen(movieId: Int?) {
     }
 
     ProvideTextStyle(value = LocalTextStyle.current.copy(fontSize = 14.sp, color = Color.White)) {
-        Box(modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black),
-        ) {
+        Box(modifier = Modifier.fillMaxSize()) {
             LazyColumn(
                 state = listState,
                 modifier = Modifier

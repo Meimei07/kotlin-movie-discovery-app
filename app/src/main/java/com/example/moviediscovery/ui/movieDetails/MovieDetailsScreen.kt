@@ -1,6 +1,5 @@
 package com.example.moviediscovery.ui.movieDetails
 
-import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -56,6 +55,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.example.moviediscovery.R
+import com.example.moviediscovery.ui.credit.CastItem
+import com.example.moviediscovery.ui.credit.CrewItem
 import kotlin.math.round
 
 @Composable
@@ -82,6 +83,12 @@ fun MovieDetailsScreen(navController: NavController, movieId: Int?) {
             when(event) {
                 is MovieDetailsViewModel.UiEvent.NavigateToAllReviews -> {
                     navController.navigate("reviews/${event.movieId}")
+                }
+                is MovieDetailsViewModel.UiEvent.NavigateToAllCasts -> {
+                    navController.navigate("credits/cast/${event.movieId}")
+                }
+                is MovieDetailsViewModel.UiEvent.NavigateToAllCrews -> {
+                    navController.navigate("credits/crew/${event.movieId}")
                 }
             }
         }
@@ -486,7 +493,7 @@ fun MovieDetailsScreen(navController: NavController, movieId: Int?) {
                                         text = "See all casts",
                                         fontSize = 12.sp,
                                         modifier = Modifier.clickable {
-                                            Log.d("Click", "See all casts")
+                                            movie?.id?.let { id -> viewModel.onAllCastsClick(id) }
                                         }
                                     )
                                     Icon(
@@ -501,34 +508,8 @@ fun MovieDetailsScreen(navController: NavController, movieId: Int?) {
                             }
                         }
                         LazyRow() {
-                            items((movie?.casts ?: emptyList()).take(10), key = { it.id }) { cast ->
-                                Column(modifier = Modifier
-                                    .width(120.dp)
-                                    .padding(end = 10.dp)) {
-                                    AsyncImage(
-                                        model = if(cast.profilePath != null)
-                                            "https://image.tmdb.org/t/p/original${cast.profilePath}"
-                                        else R.drawable.profile,
-                                        contentDescription = "Cast profile",
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier
-                                            .size(70.dp)
-                                            .clip(CircleShape)
-                                    )
-                                    Text(
-                                        text = cast.name,
-                                        fontWeight = FontWeight.SemiBold,
-                                        fontSize = 12.sp,
-                                        lineHeight = 16.sp,
-                                    )
-                                    Text(
-                                        text = cast.character,
-                                        fontSize = 11.sp,
-                                        color = Color.LightGray,
-                                        lineHeight = 16.sp,
-                                        modifier = Modifier.padding(top = 5.dp),
-                                    )
-                                }
+                            items((movie?.casts ?: emptyList()).take(10), key = { it.id }) {
+                                CastItem(it, false)
                             }
                         }
                     }
@@ -564,7 +545,7 @@ fun MovieDetailsScreen(navController: NavController, movieId: Int?) {
                                         text = "See all crews",
                                         fontSize = 12.sp,
                                         modifier = Modifier.clickable {
-                                            Log.d("Click", "See all crews")
+                                            movie?.id?.let { id -> viewModel.onAllCrewsClick(id) }
                                         }
                                     )
                                     Icon(
@@ -580,33 +561,7 @@ fun MovieDetailsScreen(navController: NavController, movieId: Int?) {
                         }
                         LazyRow() {
                             itemsIndexed((movie?.crews ?: emptyList()).take(10), key = { index, crew -> "${crew.id}_$index" }) { index, crew ->
-                                Column(modifier = Modifier
-                                    .width(120.dp)
-                                    .padding(end = 10.dp)) {
-                                    AsyncImage(
-                                        model = if(crew.profilePath != null)
-                                            "https://image.tmdb.org/t/p/original${crew.profilePath}"
-                                        else R.drawable.profile,
-                                        contentDescription = "Crew profile",
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier
-                                            .size(70.dp)
-                                            .clip(CircleShape)
-                                    )
-                                    Text(
-                                        text = crew.name,
-                                        fontWeight = FontWeight.SemiBold,
-                                        fontSize = 12.sp,
-                                        lineHeight = 16.sp,
-                                    )
-                                    Text(
-                                        text = crew.job,
-                                        fontSize = 11.sp,
-                                        color = Color.LightGray,
-                                        lineHeight = 16.sp,
-                                        modifier = Modifier.padding(top = 5.dp),
-                                    )
-                                }
+                                CrewItem(crew, false)
                             }
                         }
                     }
@@ -785,10 +740,4 @@ fun formatDuration(duration: Int): String {
     val minutes: Int = duration % 60;
 
     return "${hours.toString()}h ${minutes.toString()}m";
-}
-
-fun handleSeeAllReviewsClick(navController: NavController, movieId: Int) {
-//    navController.navigate(
-//        Screen.AllReviews.createRoute(movieId)
-//    )
 }

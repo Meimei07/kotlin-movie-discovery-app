@@ -17,6 +17,7 @@ data class ReviewUiState(
     val isLoading: Boolean = false,
     val hasMore: Boolean = true,
     val error: String? = null,
+    val count: Int = 0,
 )
 
 class ReviewViewModel : ViewModel() {
@@ -41,6 +42,7 @@ class ReviewViewModel : ViewModel() {
                         reviews = it.reviews + res.results,
                         isLoading = false,
                         hasMore = currentPage <= res.totalPages,
+                        count = res.totalResults,
                     )
                 }
             } catch (e: Exception) {

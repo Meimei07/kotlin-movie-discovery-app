@@ -24,6 +24,7 @@ import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +35,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -42,9 +44,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.moviediscovery.ui.credit.AllCreditsScreen
+import com.example.moviediscovery.ui.credit.CreditUiState
+import com.example.moviediscovery.ui.credit.CreditViewModel
 import com.example.moviediscovery.ui.home.HomeScreen
 import com.example.moviediscovery.ui.movieDetails.MovieDetailsScreen
 import com.example.moviediscovery.ui.review.AllReviewsScreen
+import com.example.moviediscovery.ui.review.ReviewViewModel
 import com.example.moviediscovery.ui.theme.MovieDiscoveryTheme
 
 class MainActivity : ComponentActivity() {
@@ -101,6 +107,17 @@ fun MainApp(navController: NavHostController, modifier: Modifier) {
             val id = backStackEntry.arguments?.getInt("movie_id")
             AllReviewsScreen(id)
         }
+        composable(
+            route = "credits/{type}/{movie_id}",
+            arguments = listOf(
+                navArgument("type")     { type = NavType.StringType },
+                navArgument("movie_id") { type = NavType.IntType },
+            ),
+        ) { backStackEntry ->
+            val type = backStackEntry.arguments?.getString("type") ?: "cast"
+            val id   = backStackEntry.arguments?.getInt("movie_id")
+            AllCreditsScreen(type, id)
+        }
     }
 }
 
@@ -109,7 +126,45 @@ fun TopBar(navController: NavHostController) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
-    if(currentRoute != "reviews/{movie_id}") return
+    val routes = listOf(
+        "reviews/{movie_id}",
+        "credits/{type}/{movie_id}",
+    )
+
+    if(!routes.contains(currentRoute)) return
+
+    val entry = navController.currentBackStackEntryAsState().value ?: return
+    val label: (String, Int) -> String = { title, count ->
+        if(count > 0) "$title ($count)"
+        else title
+    }
+
+    val title = when (entry.destination.route) {
+        "reviews/{movie_id}" -> {
+            val count = viewModel<ReviewViewModel>(entry)
+                .uiState
+                .collectAsState()
+                .value
+                .count
+            label("All reviews", count)
+        }
+        "credits/{type}/{movie_id}" -> {
+            val credit = (viewModel<CreditViewModel>(entry)
+                .uiState
+                .collectAsState()
+                .value as? CreditUiState.Success)
+                ?.data
+
+            if (navBackStackEntry?.arguments?.getString("type") == "crew") {
+                val count = credit?.crew?.size ?: 0
+                label("All crews", count)
+            } else {
+                val count = credit?.cast?.size ?: 0
+                label("All casts", count)
+            }
+        }
+        else -> return
+    }
 
     Row(
         modifier = Modifier
@@ -129,7 +184,7 @@ fun TopBar(navController: NavHostController) {
                 .clickable { navController.popBackStack() },
         )
         Text(
-            text = "All reviews",
+            text = title,
             color = Color.White,
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,

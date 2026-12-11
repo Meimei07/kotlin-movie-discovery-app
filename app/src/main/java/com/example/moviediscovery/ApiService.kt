@@ -25,7 +25,7 @@ data class MovieDetailsResponse(
     val overview: String?,
     val genres: List<GenreModel>,
     val status: String,
-    val credits: Credit,
+    val credits: CreditResponse,
     val videos: Video,
     val budget: Long?,
     val revenue: Long?,
@@ -36,11 +36,12 @@ data class MovieDetailsResponse(
     @SerializedName("release_date") val releasedDate: String?,
     @SerializedName("vote_average") val rating: Double,
 )
-data class Credit(val cast: List<CastModel>, val crew: List<CrewModel> )
+data class CreditResponse(val cast: List<CastModel>, val crew: List<CrewModel> )
 data class Video (val results: List<TrailerModel>)
 data class ReviewResponse(
     val page: Int,
     @SerializedName("total_pages") val totalPages: Int,
+    @SerializedName("total_results") val totalResults: Int,
     val results: List<ReviewModel>
 )
 
@@ -72,6 +73,12 @@ interface MovieApi {
         @Query("page") page: Int,
         @Query("api_key") key: String
     ): ReviewResponse
+
+    @GET("movie/{id}/credits")
+    suspend fun getCredits(
+        @Path("id") id: Int,
+        @Query("api_key") key: String
+    ): CreditResponse
 }
 
 val retrofit = Retrofit.Builder()
