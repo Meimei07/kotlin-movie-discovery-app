@@ -52,6 +52,7 @@ import com.example.moviediscovery.ui.home.HomeScreen
 import com.example.moviediscovery.ui.movieDetails.MovieDetailsScreen
 import com.example.moviediscovery.ui.review.AllReviewsScreen
 import com.example.moviediscovery.ui.review.ReviewViewModel
+import com.example.moviediscovery.ui.search.SearchScreen
 import com.example.moviediscovery.ui.theme.MovieDiscoveryTheme
 
 class MainActivity : ComponentActivity() {
@@ -126,8 +127,10 @@ fun MainApp(navController: NavHostController, modifier: Modifier) {
             ),
         ) { backStackEntry ->
             val type = backStackEntry.arguments?.getString("type") ?: ""
-            AllMoviesScreen(type)
+            AllMoviesScreen(navController, type)
         }
+
+        composable(route = "search") { SearchScreen(navController) }
     }
 }
 

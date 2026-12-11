@@ -25,9 +25,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
 
 @Composable
-fun AllMoviesScreen(type: String) {
+fun AllMoviesScreen(navController: NavHostController, type: String) {
     if(type.trim() == "") return
 
     val gridState = rememberLazyGridState()
@@ -70,6 +71,19 @@ fun AllMoviesScreen(type: String) {
             } else if(type == "popular") {
                 if (lastVisibleIndex != null && lastVisibleIndex >= popularMovies.size - 3) {
                     viewModel.fetchPopular() // Fetch next page (VM ignores it if already loading / no more pages)
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(viewModel) {
+        viewModel.event.collect { event ->
+            when(event) {
+                is HomeViewModel.UiEvent.NavigateToDetails -> {
+                    navController.navigate("movie-details/${event.id}")
+                }
+                is HomeViewModel.UiEvent.NavigateToAllMovies -> {
+                    navController.navigate("all-movies/${event.type}")
                 }
             }
         }

@@ -16,6 +16,7 @@ import retrofit2.http.Query
 data class MovieResponse(
     val page: Int,
     @SerializedName("total_pages") val totalPages: Int,
+    @SerializedName("total_results") val totalResults: Int,
     val results: List<MovieModel>
 )
 data class GenreResponse(val genres: List<GenreModel>)
@@ -79,6 +80,13 @@ interface MovieApi {
         @Path("id") id: Int,
         @Query("api_key") key: String
     ): CreditResponse
+
+    @GET("search/movie")
+    suspend fun searchMovie(
+        @Query("query") query: String,
+        @Query("page") page: Int,
+        @Query("api_key") key: String
+    ): MovieResponse
 }
 
 val retrofit = Retrofit.Builder()
