@@ -55,6 +55,9 @@ fun HomeScreen(
                 is HomeViewModel.UiEvent.NavigateToDetails -> {
                     navController.navigate("movie-details/${event.id}")
                 }
+                is HomeViewModel.UiEvent.NavigateToAllMovies -> {
+                    navController.navigate("all-movies/${event.type}")
+                }
             }
         }
     }
@@ -115,7 +118,7 @@ fun HomeScreen(
                     fontSize = 12.sp,
                     modifier = Modifier
                         .clickable {
-
+                            viewModel.onAllMoviesClick("now_playing")
                         }
                         .border(
                             width = 1.dp,
@@ -173,7 +176,7 @@ fun HomeScreen(
                     fontSize = 12.sp,
                     modifier = Modifier
                         .clickable {
-
+                            viewModel.onAllMoviesClick("popular")
                         }
                         .border(
                             width = 1.dp,

@@ -39,6 +39,7 @@ class HomeViewModel: ViewModel() {
 
     sealed interface UiEvent {
         data class NavigateToDetails(val id: Int): UiEvent
+        data class NavigateToAllMovies(val type: String): UiEvent
     }
 
     private val _nowPlayingUiState = MutableStateFlow(NowPlayingUiState())
@@ -69,12 +70,13 @@ class HomeViewModel: ViewModel() {
 
         viewModelScope.launch {
             try {
-                val res = movieApi.getNowPlaying(1, "117006a59d13e8c8c5a2f440b87f501e");
+                val res = movieApi.getNowPlaying(nowPlayingCurrentPage, "117006a59d13e8c8c5a2f440b87f501e");
 
                 nowPlayingCurrentPage++
                 _nowPlayingUiState.update {
                     it.copy(
-                        movies = it.movies + res.results,
+                        // Prevent duplicate movie, that may on different pages
+                        movies = (it.movies + res.results).distinctBy { it.id },
                         isLoading = false,
                         hasMore = nowPlayingCurrentPage <= res.totalPages,
                     )
@@ -96,13 +98,14 @@ class HomeViewModel: ViewModel() {
 
         viewModelScope.launch {
             try {
-                val res = movieApi.getPopular(1, "117006a59d13e8c8c5a2f440b87f501e");
+                val res = movieApi.getPopular(popularCurrentPage, "117006a59d13e8c8c5a2f440b87f501e");
 
                 popularCurrentPage++
                 _popularUiState.update {
                     it.copy(
-                        movies = it.movies + res.results,
-                        isLoading = true,
+                        // Prevent duplicate movie, that may on different pages
+                        movies = (it.movies + res.results).distinctBy { it.id },
+                        isLoading = false,
                         hasMore = popularCurrentPage <= res.totalPages,
                     )
                 }
@@ -132,6 +135,12 @@ class HomeViewModel: ViewModel() {
     fun onMovieClick(id: Int) {
         viewModelScope.launch {
             _event.send(UiEvent.NavigateToDetails(id))
+        }
+    }
+
+    fun onAllMoviesClick(type: String) {
+        viewModelScope.launch {
+            _event.send(UiEvent.NavigateToAllMovies(type))
         }
     }
 }

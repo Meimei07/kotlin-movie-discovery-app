@@ -47,6 +47,7 @@ import androidx.navigation.navArgument
 import com.example.moviediscovery.ui.credit.AllCreditsScreen
 import com.example.moviediscovery.ui.credit.CreditUiState
 import com.example.moviediscovery.ui.credit.CreditViewModel
+import com.example.moviediscovery.ui.home.AllMoviesScreen
 import com.example.moviediscovery.ui.home.HomeScreen
 import com.example.moviediscovery.ui.movieDetails.MovieDetailsScreen
 import com.example.moviediscovery.ui.review.AllReviewsScreen
@@ -118,6 +119,15 @@ fun MainApp(navController: NavHostController, modifier: Modifier) {
             val id   = backStackEntry.arguments?.getInt("movie_id")
             AllCreditsScreen(type, id)
         }
+        composable(
+            route = "all-movies/{type}",
+            arguments = listOf(
+                navArgument("type")     { type = NavType.StringType },
+            ),
+        ) { backStackEntry ->
+            val type = backStackEntry.arguments?.getString("type") ?: ""
+            AllMoviesScreen(type)
+        }
     }
 }
 
@@ -129,6 +139,7 @@ fun TopBar(navController: NavHostController) {
     val routes = listOf(
         "reviews/{movie_id}",
         "credits/{type}/{movie_id}",
+        "all-movies/{type}",
     )
 
     if(!routes.contains(currentRoute)) return
@@ -161,6 +172,13 @@ fun TopBar(navController: NavHostController) {
             } else {
                 val count = credit?.cast?.size ?: 0
                 label("All casts", count)
+            }
+        }
+        "all-movies/{type}" -> {
+            if (navBackStackEntry?.arguments?.getString("type") == "now_playing") {
+                "All now playing movies"
+            } else {
+                "All popular movies"
             }
         }
         else -> return
