@@ -4,7 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.moviediscovery.GenreResponse
-import com.example.moviediscovery.MovieResponse
+import com.example.moviediscovery.models.MovieModel
 import com.example.moviediscovery.movieApi
 import com.google.gson.annotations.SerializedName
 import kotlinx.coroutines.channels.Channel
@@ -12,20 +12,22 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+data class NowPlayingUiState(
+    val movies: List<MovieModel> = emptyList(),
+    val isLoading: Boolean = false,
+    val hasMore: Boolean = true,
+    val error: String? = null,
+)
 
-sealed interface NowPlayingUiState {
-    object Loading: NowPlayingUiState
-    data class Success(val data: MovieResponse): NowPlayingUiState
-    data class Error(@SerializedName("status_message") val message: String): NowPlayingUiState
-}
-
-sealed interface PopularUiState {
-    object Loading: PopularUiState
-    data class Success(val data: MovieResponse): PopularUiState
-    data class Error(@SerializedName("status_message") val message: String): PopularUiState
-}
+data class PopularUiState(
+    val movies: List<MovieModel> = emptyList(),
+    val isLoading: Boolean = false,
+    val hasMore: Boolean = true,
+    val error: String? = null,
+)
 
 sealed interface GenreUiState {
     object Loading: GenreUiState
@@ -39,11 +41,13 @@ class HomeViewModel: ViewModel() {
         data class NavigateToDetails(val id: Int): UiEvent
     }
 
-    private val _nowPlayingUiState = MutableStateFlow<NowPlayingUiState>(NowPlayingUiState.Loading)
+    private val _nowPlayingUiState = MutableStateFlow(NowPlayingUiState())
     val nowPlayingUiState: StateFlow<NowPlayingUiState> = _nowPlayingUiState.asStateFlow()
+    private var nowPlayingCurrentPage = 1
 
-    private val _popularUiState = MutableStateFlow<PopularUiState>(PopularUiState.Loading)
+    private val _popularUiState = MutableStateFlow(PopularUiState())
     val popularUiState: StateFlow<PopularUiState> = _popularUiState.asStateFlow()
+    private var popularCurrentPage = 1
 
     private val _genreUiState = MutableStateFlow<GenreUiState>(GenreUiState.Loading)
     val genreUiState: StateFlow<GenreUiState> = _genreUiState.asStateFlow()
@@ -58,29 +62,55 @@ class HomeViewModel: ViewModel() {
     }
 
     fun fetchNowPlayingMovies() {
-        _nowPlayingUiState.value = NowPlayingUiState.Loading
+        val state = _nowPlayingUiState.value
+        if (state.isLoading || !state.hasMore) return
+
+        _nowPlayingUiState.update { it.copy(isLoading = true, error = null) }
 
         viewModelScope.launch {
             try {
                 val res = movieApi.getNowPlaying(1, "117006a59d13e8c8c5a2f440b87f501e");
-                _nowPlayingUiState.value = NowPlayingUiState.Success(res)
+
+                nowPlayingCurrentPage++
+                _nowPlayingUiState.update {
+                    it.copy(
+                        movies = it.movies + res.results,
+                        isLoading = false,
+                        hasMore = nowPlayingCurrentPage <= res.totalPages,
+                    )
+                }
             } catch (e: Exception) {
                 Log.e("Failed to fetch now playing", e.message.toString())
-                _nowPlayingUiState.value = NowPlayingUiState.Error("Failed to fetch now playing: " + e.message)
+                _nowPlayingUiState.update {
+                    it.copy(isLoading = false, error = "Failed to fetch now playing" + e.message)
+                }
             }
         }
     }
 
     fun fetchPopular() {
-        _popularUiState.value = PopularUiState.Loading
+        val state = _popularUiState.value
+        if(state.isLoading || !state.hasMore) return
+
+        _popularUiState.update { it.copy(isLoading = true, error = null) }
 
         viewModelScope.launch {
             try {
                 val res = movieApi.getPopular(1, "117006a59d13e8c8c5a2f440b87f501e");
-                _popularUiState.value = PopularUiState.Success(res)
+
+                popularCurrentPage++
+                _popularUiState.update {
+                    it.copy(
+                        movies = it.movies + res.results,
+                        isLoading = true,
+                        hasMore = popularCurrentPage <= res.totalPages,
+                    )
+                }
             } catch (e: Exception) {
                 Log.e("Failed to fetch popular", e.message.toString())
-                _popularUiState.value = PopularUiState.Error("Failed to fetch popular: " + e.message)
+                _popularUiState.update {
+                    it.copy(isLoading = false, error = "Failed to fetch popular" + e.message)
+                }
             }
         }
     }

@@ -126,30 +126,33 @@ fun HomeScreen(
                 )
             }
 
-            when(val currentState = nowPlayingState) {
-                is NowPlayingUiState.Loading -> {
-                    NowPlayingSkeleton()
-                }
-
-                is NowPlayingUiState.Success -> {
-                    NowPlayingList(currentState.data.results) {
-                        viewModel.onMovieClick(it.id)
-                    }
-                }
-
-                is NowPlayingUiState.Error -> {
+            when {
+                // Error
+                nowPlayingState.error != null && nowPlayingState.movies.isEmpty() -> {
                     Column(
                         modifier = Modifier.fillMaxSize(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
-                        Text("Error: ${currentState.message}", color = MaterialTheme.colorScheme.error)
+                        Text("Error: ${nowPlayingState.error}", color = MaterialTheme.colorScheme.error)
 
                         Spacer(modifier = Modifier.height(8.dp))
 
                         Button(onClick = { viewModel.fetchNowPlayingMovies() }) {
                             Text("Retry")
                         }
+                    }
+                }
+
+                // Loading
+                nowPlayingState.movies.isEmpty() -> {
+                    NowPlayingSkeleton()
+                }
+
+                // Movie list
+                else -> {
+                    NowPlayingList(nowPlayingState.movies) {
+                        viewModel.onMovieClick(it.id)
                     }
                 }
             }
@@ -181,30 +184,33 @@ fun HomeScreen(
                 )
             }
 
-            when(val currentState = popularState) {
-                is PopularUiState.Loading -> {
-                    PopularSkeleton()
-                }
-
-                is PopularUiState.Success -> {
-                    PopularList(currentState.data.results, genres) {
-                        viewModel.onMovieClick(it.id)
-                    }
-                }
-
-                is PopularUiState.Error -> {
+            when {
+                // Error
+                popularState.error != null && popularState.movies.isEmpty() -> {
                     Column(
                         modifier = Modifier.fillMaxSize(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
-                        Text("Error: ${currentState.message}", color = MaterialTheme.colorScheme.error)
+                        Text("Error: ${popularState.error}", color = MaterialTheme.colorScheme.error)
 
                         Spacer(modifier = Modifier.height(8.dp))
 
                         Button(onClick = { viewModel.fetchPopular() }) {
                             Text("Retry")
                         }
+                    }
+                }
+
+                // Loading
+                popularState.movies.isEmpty() -> {
+                    PopularSkeleton()
+                }
+
+                // Movie list
+                else -> {
+                    PopularList(popularState.movies, genres) {
+                        viewModel.onMovieClick(it.id)
                     }
                 }
             }
