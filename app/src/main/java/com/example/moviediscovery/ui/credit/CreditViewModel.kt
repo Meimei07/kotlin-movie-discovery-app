@@ -26,7 +26,7 @@ class CreditViewModel: ViewModel() {
 
         viewModelScope.launch {
             try {
-                val res = movieApi.getCredits(movieId, "117006a59d13e8c8c5a2f440b87f501e")
+                val res = movieApi.getCredits(movieId)
                 _uiState.value = CreditUiState.Success(res)
             } catch (e: Exception) {
                 Log.e("Failed to fetch credit", e.message.toString())

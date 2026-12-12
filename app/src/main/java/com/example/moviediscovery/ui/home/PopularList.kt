@@ -60,7 +60,9 @@ fun PopularItem(movie: MovieModel, genres: List<GenreModel>, onClick: (MovieMode
             )
     ) {
         AsyncImage(
-            model = "https://image.tmdb.org/t/p/w500${movie.posterPath}",
+            model = if(movie.backdropPath.isNullOrBlank() && movie.posterPath.isNullOrBlank())
+                R.drawable.no_image
+                else "https://image.tmdb.org/t/p/w500${movie.posterPath ?: movie.backdropPath}",
             contentDescription = movie.title,
             modifier = Modifier
                 .width(110.dp)

@@ -53,7 +53,9 @@ fun NowPlayingItem(movie: MovieModel, onClick: (MovieModel) -> Unit) {
     ) {
         Column() {
             AsyncImage(
-                model = "https://image.tmdb.org/t/p/w500${movie.posterPath}",
+                model = if(movie.backdropPath.isNullOrEmpty() && movie.posterPath.isNullOrEmpty())
+                    R.drawable.no_image
+                    else "https://image.tmdb.org/t/p/w500${movie.posterPath ?: movie.backdropPath}",
                 contentDescription = movie.title,
                 modifier = Modifier
                     .fillMaxWidth()

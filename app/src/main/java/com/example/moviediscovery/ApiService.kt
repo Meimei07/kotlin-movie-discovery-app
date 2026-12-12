@@ -7,6 +7,7 @@ import com.example.moviediscovery.models.MovieModel
 import com.example.moviediscovery.models.ReviewModel
 import com.example.moviediscovery.models.TrailerModel
 import com.google.gson.annotations.SerializedName
+import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.GET
@@ -48,50 +49,53 @@ data class ReviewResponse(
 
 interface MovieApi {
     @GET("movie/now_playing")
-    suspend fun getNowPlaying(
-        @Query("page") page: Int,
-        @Query("api_key") key: String
-    ): MovieResponse
+    suspend fun getNowPlaying(@Query("page") page: Int): MovieResponse
 
     @GET("movie/popular")
-    suspend fun getPopular(
-        @Query("page") page: Int,
-        @Query("api_key") key: String
-    ): MovieResponse
+    suspend fun getPopular(@Query("page") page: Int): MovieResponse
 
     @GET("genre/movie/list")
-    suspend fun getGenres(@Query("api_key") key: String): GenreResponse
+    suspend fun getGenres(): GenreResponse
 
     @GET("movie/{id}?append_to_response=credits,crews,videos,reviews")
-    suspend fun getMovieDetails(
-        @Path("id") id: Int,
-        @Query("api_key") key: String
-    ): MovieDetailsResponse
+    suspend fun getMovieDetails(@Path("id") id: Int): MovieDetailsResponse
 
     @GET("movie/{id}/reviews")
     suspend fun getReviews(
         @Path("id") id: Int,
-        @Query("page") page: Int,
-        @Query("api_key") key: String
+        @Query("page") page: Int
     ): ReviewResponse
 
     @GET("movie/{id}/credits")
-    suspend fun getCredits(
-        @Path("id") id: Int,
-        @Query("api_key") key: String
-    ): CreditResponse
+    suspend fun getCredits(@Path("id") id: Int): CreditResponse
 
     @GET("search/movie")
     suspend fun searchMovie(
         @Query("query") query: String,
-        @Query("page") page: Int,
-        @Query("api_key") key: String
+        @Query("page") page: Int
     ): MovieResponse
 }
 
+// Automatically attaches the TMDB API key to every outgoing request
+private val okHttpClient = OkHttpClient.Builder()
+    .addInterceptor { chain ->
+        val originalRequest = chain.request()
+        val newUrl = originalRequest.url.newBuilder()
+            .addQueryParameter("api_key", BuildConfig.TMDB_API_KEY)
+            .build()
+
+        val newRequest = originalRequest.newBuilder()
+            .url(newUrl)
+            .build()
+
+        chain.proceed(newRequest)
+    }
+    .build()
+
 val retrofit = Retrofit.Builder()
     .baseUrl("https://api.themoviedb.org/3/")
+    .client(okHttpClient)
     .addConverterFactory(GsonConverterFactory.create())
-    .build();
+    .build()
 
-val movieApi = retrofit.create(MovieApi::class.java);
+val movieApi = retrofit.create(MovieApi::class.java)

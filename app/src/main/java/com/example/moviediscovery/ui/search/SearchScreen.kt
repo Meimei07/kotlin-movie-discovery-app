@@ -116,9 +116,9 @@ fun SearchScreen(navController: NavHostController) {
                 }
 
                 // First load: centered on the whole screen, drawn on top of the list
-                if (isLoading && movies.isEmpty()) {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-                }
+//                if (isLoading && movies.isEmpty()) {
+//                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+//                }
             }
         }
     }

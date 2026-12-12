@@ -78,7 +78,7 @@ class SearchViewModel: ViewModel() {
 
     private suspend fun loadPage() {
         try {
-            val res = movieApi.searchMovie(currentQuery, currentPage, "117006a59d13e8c8c5a2f440b87f501e")
+            val res = movieApi.searchMovie(currentQuery, currentPage)
 
             currentPage++
             _uiState.update {

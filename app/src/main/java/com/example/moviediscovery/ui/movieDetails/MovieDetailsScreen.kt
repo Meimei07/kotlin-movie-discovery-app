@@ -106,7 +106,9 @@ fun MovieDetailsScreen(navController: NavController, movieId: Int?) {
             Box(modifier = Modifier.fillMaxWidth()) {
                 // Backdrop image
                 AsyncImage(
-                    model = "https://image.tmdb.org/t/p/original${movie?.backdropPath ?: movie?.posterPath}",
+                    model = if(movie?.backdropPath.isNullOrBlank()  && movie?.posterPath.isNullOrBlank())
+                        R.drawable.no_image
+                        else "https://image.tmdb.org/t/p/original${movie.backdropPath ?: movie.posterPath}",
                     contentDescription = movie?.title,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
@@ -132,7 +134,8 @@ fun MovieDetailsScreen(navController: NavController, movieId: Int?) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .align(Alignment.BottomStart),
+                        .align(Alignment.BottomStart)
+                        .padding(horizontal = 10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     // Title
@@ -140,6 +143,8 @@ fun MovieDetailsScreen(navController: NavController, movieId: Int?) {
                         text = movie?.title ?: "...",
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        lineHeight = 30.sp,
                     )
 
                     // Genres
@@ -151,7 +156,7 @@ fun MovieDetailsScreen(navController: NavController, movieId: Int?) {
                             if (genre.name == "") return@forEachIndexed
                             Text(
                                 text = genre.name,
-                                fontSize = 10.sp,
+                                fontSize = 11.sp,
                             )
 
                             if (index == movie.genres.size - 1) return@forEachIndexed
@@ -507,9 +512,17 @@ fun MovieDetailsScreen(navController: NavController, movieId: Int?) {
                                 }
                             }
                         }
-                        LazyRow() {
-                            items((movie?.casts ?: emptyList()).take(10), key = { it.id }) {
-                                CastItem(it, false)
+
+                        if(movie?.casts?.size == 0) {
+                            Text(
+                                text = "No casts",
+                                modifier = Modifier.padding(bottom = 15.dp),
+                            )
+                        } else {
+                            LazyRow() {
+                                items((movie?.casts ?: emptyList()).take(10), key = { it.id }) {
+                                    CastItem(it, false)
+                                }
                             }
                         }
                     }
@@ -559,9 +572,17 @@ fun MovieDetailsScreen(navController: NavController, movieId: Int?) {
                                 }
                             }
                         }
-                        LazyRow() {
-                            itemsIndexed((movie?.crews ?: emptyList()).take(10), key = { index, crew -> "${crew.id}_$index" }) { index, crew ->
-                                CrewItem(crew, false)
+
+                        if(movie?.crews?.size == 0) {
+                            Text(
+                                text = "No crews",
+                                modifier = Modifier.padding(bottom = 15.dp),
+                            )
+                        } else {
+                            LazyRow() {
+                                itemsIndexed((movie?.crews ?: emptyList()).take(10), key = { index, crew -> "${crew.id}_$index" }) { index, crew ->
+                                    CrewItem(crew, false)
+                                }
                             }
                         }
                     }

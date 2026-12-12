@@ -141,12 +141,12 @@ fun AllMoviesScreen(navController: NavHostController, type: String) {
             }
 
             // First load: centered on the whole screen, drawn on top of the list
-            if (
-                (isNowPlayingLoading && nowPlayingMovies.isEmpty())
-                || (isPopularLoading && popularMovies.isEmpty())
-            ) {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-            }
+//            if (
+//                (isNowPlayingLoading && nowPlayingMovies.isEmpty())
+//                || (isPopularLoading && popularMovies.isEmpty())
+//            ) {
+//                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+//            }
         }
     }
 }

@@ -34,7 +34,7 @@ class ReviewViewModel : ViewModel() {
 
         viewModelScope.launch {
             try {
-                val res = movieApi.getReviews(movieId, currentPage, "117006a59d13e8c8c5a2f440b87f501e")
+                val res = movieApi.getReviews(movieId, currentPage)
 
                 currentPage++
                 _uiState.update {

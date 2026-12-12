@@ -70,13 +70,13 @@ class HomeViewModel: ViewModel() {
 
         viewModelScope.launch {
             try {
-                val res = movieApi.getNowPlaying(nowPlayingCurrentPage, "117006a59d13e8c8c5a2f440b87f501e");
+                val res = movieApi.getNowPlaying(nowPlayingCurrentPage)
 
                 nowPlayingCurrentPage++
                 _nowPlayingUiState.update {
                     it.copy(
                         // Prevent duplicate movie, that may on different pages
-                        movies = (it.movies + res.results).distinctBy { it.id },
+                        movies = (it.movies + res.results).distinctBy { m -> m.id },
                         isLoading = false,
                         hasMore = nowPlayingCurrentPage <= res.totalPages,
                     )
@@ -98,13 +98,13 @@ class HomeViewModel: ViewModel() {
 
         viewModelScope.launch {
             try {
-                val res = movieApi.getPopular(popularCurrentPage, "117006a59d13e8c8c5a2f440b87f501e");
+                val res = movieApi.getPopular(popularCurrentPage)
 
                 popularCurrentPage++
                 _popularUiState.update {
                     it.copy(
                         // Prevent duplicate movie, that may on different pages
-                        movies = (it.movies + res.results).distinctBy { it.id },
+                        movies = (it.movies + res.results).distinctBy { m -> m.id },
                         isLoading = false,
                         hasMore = popularCurrentPage <= res.totalPages,
                     )
@@ -123,7 +123,7 @@ class HomeViewModel: ViewModel() {
 
         viewModelScope.launch {
             try {
-                val res = movieApi.getGenres("117006a59d13e8c8c5a2f440b87f501e")
+                val res = movieApi.getGenres()
                 _genreUiState.value = GenreUiState.Success(res)
             } catch (e: Exception) {
                 Log.e("Failed to fetch genre", e.message.toString())

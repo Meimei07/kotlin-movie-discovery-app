@@ -8,7 +8,8 @@ data class MovieModel(
     @SerializedName("genre_ids") val genreIds: List<Int>,
     @SerializedName("release_date") val releaseDate: String?,
     @SerializedName("vote_average") val rating: Double,
-    @SerializedName("poster_path") val posterPath: String?
+    @SerializedName("poster_path") val posterPath: String?,
+    @SerializedName("backdrop_path") val backdropPath: String?,
 )
 
 data class GenreModel(

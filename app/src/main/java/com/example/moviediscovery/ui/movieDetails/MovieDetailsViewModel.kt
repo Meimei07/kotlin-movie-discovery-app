@@ -38,7 +38,7 @@ class MovieDetailsViewModel: ViewModel() {
 
         viewModelScope.launch {
             try {
-                val res = movieApi.getMovieDetails(id, "117006a59d13e8c8c5a2f440b87f501e")
+                val res = movieApi.getMovieDetails(id)
                 val movieDetails = MovieDetailsModel(
                     id = id,
                     title = res.title,
