@@ -28,11 +28,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 
 @Composable
-fun AllMoviesScreen(navController: NavHostController, type: String) {
+fun AllMoviesScreen(
+    navController: NavHostController,
+    type: String,
+    viewModel: HomeViewModel = viewModel(),
+) {
     if(type.trim() == "") return
 
     val gridState = rememberLazyGridState()
-    val viewModel: HomeViewModel = viewModel()
 
     val nowPlayingState by viewModel.nowPlayingUiState.collectAsState()
     val nowPlayingMovies    = nowPlayingState.movies

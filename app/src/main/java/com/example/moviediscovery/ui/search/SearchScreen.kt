@@ -37,9 +37,11 @@ import com.example.moviediscovery.R
 import com.example.moviediscovery.ui.home.NowPlayingItem
 
 @Composable
-fun SearchScreen(navController: NavHostController) {
+fun SearchScreen(
+    navController: NavHostController,
+    viewModel: SearchViewModel = viewModel(),
+) {
     val gridState = rememberLazyGridState()
-    val viewModel: SearchViewModel = viewModel()
     val state     = viewModel.uiState.collectAsState()
     val movies    = state.value.movies
     val isLoading = state.value.isLoading

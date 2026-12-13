@@ -60,14 +60,17 @@ import com.example.moviediscovery.ui.credit.CrewItem
 import kotlin.math.round
 
 @Composable
-fun MovieDetailsScreen(navController: NavController, movieId: Int?) {
+fun MovieDetailsScreen(
+    navController: NavController,
+    movieId: Int?,
+    viewModel: MovieDetailsViewModel = viewModel(),
+) {
     val context = LocalContext.current
     if(movieId == null) {
         Toast.makeText(context, "Something went wrong", Toast.LENGTH_SHORT).show();
         return
     }
 
-    val viewModel: MovieDetailsViewModel = viewModel()
     val uriHandler = LocalUriHandler.current
     val state by viewModel.uiState.collectAsState()
     val movie = (state as? MovieDetailsUiState.Success)?.data

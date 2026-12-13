@@ -51,14 +51,16 @@ import com.example.moviediscovery.R
 import kotlin.math.round
 
 @Composable
-fun AllReviewsScreen(movieId: Int?) {
+fun AllReviewsScreen(
+    movieId: Int?,
+    viewModel: ReviewViewModel = viewModel(),
+) {
     val context = LocalContext.current
     if (movieId == null) {
         Toast.makeText(context, "Something went wrong", Toast.LENGTH_SHORT).show();
         return
     }
 
-    val viewModel: ReviewViewModel = viewModel()
     val state by viewModel.uiState.collectAsState()
     val reviews   = state.reviews
     val isLoading = state.isLoading
