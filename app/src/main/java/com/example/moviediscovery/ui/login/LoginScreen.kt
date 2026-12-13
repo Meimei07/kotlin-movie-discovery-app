@@ -1,0 +1,207 @@
+package com.example.moviediscovery.ui.login
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.moviediscovery.R
+
+@Composable
+fun LoginScreen(
+    viewModel: LoginViewModel = viewModel(),
+) {
+    val state by viewModel.uiState.collectAsState()
+    val scrollState = rememberScrollState()
+    var passwordVisible by rememberSaveable { mutableStateOf(false) }
+
+    Box() {
+        Image(
+            painter = painterResource(R.drawable.login_poster),
+            contentDescription = "Login background poster",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxSize()
+                .blur(2.dp),
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .imePadding()
+                .verticalScroll(scrollState),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = "Time to Dive Into Stories",
+                fontWeight = FontWeight.Black,
+                fontSize = 30.sp,
+                textAlign = TextAlign.Center,
+                lineHeight = 40.sp,
+                color = Color.White,
+                modifier = Modifier.width(350.dp).padding(bottom = 15.dp),
+            )
+
+            Text(
+                text = "Login and let every movie takes you to another world.",
+                textAlign = TextAlign.Center,
+                fontWeight = FontWeight.Black,
+                fontSize = 10.sp,
+                color = Color.LightGray,
+                lineHeight = 15.sp,
+                modifier = Modifier.width(235.dp),
+            )
+
+            // Email
+            Column(modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp, horizontal = 20.dp)) {
+                Text(
+                    text = "Email",
+                    fontSize = 14.sp,
+                    modifier = Modifier.padding(bottom = 5.dp),
+                )
+
+                TextField(
+                    value = state.email,
+                    onValueChange = viewModel::onEmailChange,
+                    placeholder = { Text("Email", fontSize = 14.sp, color = Color.LightGray) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Email,
+                        imeAction = ImeAction.Next,
+                    ),
+                    leadingIcon = {
+                        Icon(
+                            painter = painterResource(R.drawable.email),
+                            contentDescription = "Email icon",
+                            tint = Color.Gray,
+                        )
+                    },
+                    shape = RoundedCornerShape(24.dp),
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color(0xFF272727),
+                        unfocusedContainerColor = Color(0xFF272727),
+
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        disabledIndicatorColor = Color.Transparent,
+                        errorIndicatorColor = Color.Transparent
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            // Password
+            Column(modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp, horizontal = 20.dp)) {
+                Text(
+                    text = "Password",
+                    fontSize = 14.sp,
+                    modifier = Modifier.padding(bottom = 5.dp),
+                )
+
+                TextField(
+                    value = state.password,
+                    onValueChange = viewModel::onPasswordChange,
+                    placeholder = { Text("Password", fontSize = 14.sp, color = Color.LightGray) },
+                    singleLine = true,
+                    visualTransformation = if(passwordVisible) VisualTransformation.None
+                    else PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done,
+                    ),
+                    leadingIcon = {
+                        Icon(
+                            painter = painterResource(R.drawable.key),
+                            contentDescription = "Password icon",
+                            tint = Color.Gray,
+                        )
+                    },
+                    trailingIcon = {
+                        val icon = if(passwordVisible) R.drawable.eye_off
+                        else R.drawable.eye
+                        val description = if(passwordVisible) "Hide password"
+                        else "Show password"
+
+                        Icon(
+                            painter = painterResource(icon),
+                            contentDescription = description,
+                            tint = Color.Gray,
+                            modifier = Modifier
+                                .size(24.dp)
+                                .clickable { passwordVisible = !passwordVisible },
+                        )
+                    },
+                    shape = RoundedCornerShape(24.dp),
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color(0xFF272727),
+                        unfocusedContainerColor = Color(0xFF272727),
+
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        disabledIndicatorColor = Color.Transparent,
+                        errorIndicatorColor = Color.Transparent
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            // Login btn
+            Button(
+                onClick = viewModel::handleLogin,
+                modifier = Modifier
+                    .fillMaxWidth(0.75f)
+                    .padding(vertical = 15.dp, horizontal = 20.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.Red,
+                    contentColor = Color.White,
+                    disabledContainerColor = Color.Gray,
+                    disabledContentColor = Color.LightGray
+                )
+            ) {
+                Text(
+                    text = if(state.isLoading) "Logging In..." else "Login",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                )
+            }
+        }
+    }
+}

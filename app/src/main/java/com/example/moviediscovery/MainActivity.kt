@@ -44,11 +44,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import androidx.navigation.navigation
 import com.example.moviediscovery.ui.credit.AllCreditsScreen
 import com.example.moviediscovery.ui.credit.CreditUiState
 import com.example.moviediscovery.ui.credit.CreditViewModel
 import com.example.moviediscovery.ui.home.AllMoviesScreen
 import com.example.moviediscovery.ui.home.HomeScreen
+import com.example.moviediscovery.ui.login.LoginScreen
 import com.example.moviediscovery.ui.movieDetails.MovieDetailsScreen
 import com.example.moviediscovery.ui.review.AllReviewsScreen
 import com.example.moviediscovery.ui.review.ReviewViewModel
@@ -91,46 +93,59 @@ class MainActivity : ComponentActivity() {
 fun MainApp(navController: NavHostController, modifier: Modifier) {
     NavHost(
         navController = navController,
-        startDestination = "home",
+        startDestination = "auth",
         modifier = modifier,
     ) {
-        composable(route = "home") { HomeScreen(navController) }
-        composable(
-            route = "movie-details/{id}",
-            arguments = listOf(navArgument("id") { type = NavType.IntType }),
-        ) { backStackEntry ->
-            val id = backStackEntry.arguments?.getInt("id")
-            MovieDetailsScreen(navController, id)
-        }
-        composable(
-            route = "reviews/{movie_id}",
-            arguments = listOf(navArgument("movie_id") { type = NavType.IntType }),
-        ) { backStackEntry ->
-            val id = backStackEntry.arguments?.getInt("movie_id")
-            AllReviewsScreen(id)
-        }
-        composable(
-            route = "credits/{type}/{movie_id}",
-            arguments = listOf(
-                navArgument("type")     { type = NavType.StringType },
-                navArgument("movie_id") { type = NavType.IntType },
-            ),
-        ) { backStackEntry ->
-            val type = backStackEntry.arguments?.getString("type") ?: "cast"
-            val id   = backStackEntry.arguments?.getInt("movie_id")
-            AllCreditsScreen(type, id)
-        }
-        composable(
-            route = "all-movies/{type}",
-            arguments = listOf(
-                navArgument("type")     { type = NavType.StringType },
-            ),
-        ) { backStackEntry ->
-            val type = backStackEntry.arguments?.getString("type") ?: ""
-            AllMoviesScreen(navController, type)
+        navigation(
+            startDestination = "login",
+            route = "auth",
+        ) {
+            composable(route = "login") { LoginScreen() }
         }
 
-        composable(route = "search") { SearchScreen(navController) }
+        navigation(
+            startDestination = "home",
+            route = "main",
+        ) {
+            composable(route = "home") { HomeScreen(navController) }
+            composable(
+                route = "movie-details/{id}",
+                arguments = listOf(navArgument("id") { type = NavType.IntType }),
+            ) { backStackEntry ->
+                val id = backStackEntry.arguments?.getInt("id")
+                MovieDetailsScreen(navController, id)
+            }
+            composable(
+                route = "reviews/{movie_id}",
+                arguments = listOf(navArgument("movie_id") { type = NavType.IntType }),
+            ) { backStackEntry ->
+                val id = backStackEntry.arguments?.getInt("movie_id")
+                AllReviewsScreen(id)
+            }
+            composable(
+                route = "credits/{type}/{movie_id}",
+                arguments = listOf(
+                    navArgument("type")     { type = NavType.StringType },
+                    navArgument("movie_id") { type = NavType.IntType },
+                ),
+            ) { backStackEntry ->
+                val type = backStackEntry.arguments?.getString("type") ?: "cast"
+                val id   = backStackEntry.arguments?.getInt("movie_id")
+                AllCreditsScreen(type, id)
+            }
+            composable(
+                route = "all-movies/{type}",
+                arguments = listOf(
+                    navArgument("type")     { type = NavType.StringType },
+                ),
+            ) { backStackEntry ->
+                val type = backStackEntry.arguments?.getString("type") ?: ""
+                AllMoviesScreen(navController, type)
+            }
+
+            composable(route = "search") { SearchScreen(navController) }
+        }
+
     }
 }
 
@@ -223,7 +238,9 @@ fun BottomBar(navController: NavHostController) {
     )
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = navBackStackEntry?.destination?.route
+    val destination = navBackStackEntry?.destination
+
+    if(destination?.parent?.route == "auth") return
 
     NavigationBar(
         containerColor = Color.Black,
@@ -232,7 +249,7 @@ fun BottomBar(navController: NavHostController) {
     ) {
         routes.forEach { route ->
             NavigationBarItem(
-                selected = currentRoute == route,
+                selected = destination?.route == route,
                 onClick = {
                     navController.navigate(route) {
                         popUpTo(navController.graph.findStartDestination().id) {
@@ -263,7 +280,7 @@ fun BottomBar(navController: NavHostController) {
                             "profile" -> "Profile"
                             else -> "Home"
                         },
-                        fontWeight = if(currentRoute == route) FontWeight.Bold else FontWeight.Normal,
+                        fontWeight = if(destination?.route == route) FontWeight.Bold else FontWeight.Normal,
                     )
                 },
                 colors = NavigationBarItemDefaults.colors(
