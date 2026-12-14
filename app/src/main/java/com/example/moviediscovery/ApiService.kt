@@ -92,10 +92,10 @@ private val okHttpClient = OkHttpClient.Builder()
     }
     .build()
 
-val retrofit = Retrofit.Builder()
-    .baseUrl("https://api.themoviedb.org/3/")
+val movieRetrofit: Retrofit = Retrofit.Builder()
+    .baseUrl(BuildConfig.TMDB_BASE_URL)
     .client(okHttpClient)
     .addConverterFactory(GsonConverterFactory.create())
     .build()
 
-val movieApi = retrofit.create(MovieApi::class.java)
+val movieApi: MovieApi = movieRetrofit.create(MovieApi::class.java)

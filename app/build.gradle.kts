@@ -28,6 +28,12 @@ android {
 
         val tmdbKey = localProperties.getProperty("TMDB_API_KEY") ?: ""
         buildConfigField("String", "TMDB_API_KEY", "\"$tmdbKey\"")
+
+        val tmdbUrl = localProperties.getProperty("TMDB_BASE_URL") ?: ""
+        buildConfigField("String", "TMDB_BASE_URL", "\"$tmdbUrl\"")
+
+        val apiUrl = localProperties.getProperty("API_BASE_URL") ?: ""
+        buildConfigField("String", "API_BASE_URL", "\"$apiUrl\"")
     }
 
     buildTypes {
@@ -65,8 +71,9 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
-    implementation("com.squareup.retrofit2:retrofit:2.11.0")
-    implementation("com.squareup.retrofit2:converter-gson:2.11.0")
-    implementation("io.coil-kt:coil-compose:2.7.0")
+    implementation(libs.retrofit)
+    implementation(libs.converter.gson)
+    implementation(libs.coil.compose)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.datastore.preferences)
 }

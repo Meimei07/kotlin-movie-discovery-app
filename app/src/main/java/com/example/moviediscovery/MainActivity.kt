@@ -51,6 +51,8 @@ import com.example.moviediscovery.ui.credit.CreditViewModel
 import com.example.moviediscovery.ui.home.AllMoviesScreen
 import com.example.moviediscovery.ui.home.HomeScreen
 import com.example.moviediscovery.ui.login.LoginScreen
+import com.example.moviediscovery.ui.login.LoginViewModel
+import com.example.moviediscovery.ui.login.SplashScreen
 import com.example.moviediscovery.ui.movieDetails.MovieDetailsScreen
 import com.example.moviediscovery.ui.review.AllReviewsScreen
 import com.example.moviediscovery.ui.review.ReviewViewModel
@@ -62,7 +64,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            val navController = rememberNavController();
+            val navController = rememberNavController()
 
             MovieDiscoveryTheme {
                 Scaffold(
@@ -80,7 +82,7 @@ class MainActivity : ComponentActivity() {
                             navController,
                             modifier = Modifier
                                 .padding(innerPadding)
-                                .background(Color.Black)
+                                .background(Color.Black),
                         )
                     }
                 }
@@ -91,23 +93,30 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun MainApp(navController: NavHostController, modifier: Modifier) {
+    // Shared LoginViewModel to SplashScreen and HomeScreen
+    // so that it uses the same user & auth state
+    val viewModel: LoginViewModel = viewModel()
+
     NavHost(
         navController = navController,
-        startDestination = "auth",
+        startDestination = "splash",
         modifier = modifier,
     ) {
+        // Start at SplashScreen to check user auth status before routing to main or auth
+        composable(route = "splash") { SplashScreen(navController, viewModel) }
+
         navigation(
             startDestination = "login",
             route = "auth",
         ) {
-            composable(route = "login") { LoginScreen() }
+            composable(route = "login") { LoginScreen(navController) }
         }
 
         navigation(
             startDestination = "home",
             route = "main",
         ) {
-            composable(route = "home") { HomeScreen(navController) }
+            composable(route = "home") { HomeScreen(navController, viewModel) }
             composable(
                 route = "movie-details/{id}",
                 arguments = listOf(navArgument("id") { type = NavType.IntType }),
@@ -238,9 +247,9 @@ fun BottomBar(navController: NavHostController) {
     )
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val destination = navBackStackEntry?.destination
+    val currentRoute = navBackStackEntry?.destination?.route
 
-    if(destination?.parent?.route == "auth") return
+    if (currentRoute == null || !routes.contains(currentRoute)) return
 
     NavigationBar(
         containerColor = Color.Black,
@@ -249,7 +258,7 @@ fun BottomBar(navController: NavHostController) {
     ) {
         routes.forEach { route ->
             NavigationBarItem(
-                selected = destination?.route == route,
+                selected = currentRoute == route,
                 onClick = {
                     navController.navigate(route) {
                         popUpTo(navController.graph.findStartDestination().id) {
@@ -280,7 +289,7 @@ fun BottomBar(navController: NavHostController) {
                             "profile" -> "Profile"
                             else -> "Home"
                         },
-                        fontWeight = if(destination?.route == route) FontWeight.Bold else FontWeight.Normal,
+                        fontWeight = if(currentRoute == route) FontWeight.Bold else FontWeight.Normal,
                     )
                 },
                 colors = NavigationBarItemDefaults.colors(

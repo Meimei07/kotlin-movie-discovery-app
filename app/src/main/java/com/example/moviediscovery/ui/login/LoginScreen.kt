@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,17 +43,32 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
 import com.example.moviediscovery.R
 
 @Composable
 fun LoginScreen(
+    navController: NavHostController,
     viewModel: LoginViewModel = viewModel(),
 ) {
-    val state by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsState()
+    val formState by viewModel.formState.collectAsState()
+
+    val emailError by viewModel.emailError.collectAsState()
+    val passwordError by viewModel.passwordError.collectAsState()
+
     val scrollState = rememberScrollState()
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
 
-    Box() {
+    LaunchedEffect(uiState) {
+        if (uiState is LoginUiState.Success) {
+            navController.navigate("main") {
+                popUpTo("auth") { inclusive = true }
+            }
+        }
+    }
+
+    Box {
         Image(
             painter = painterResource(R.drawable.login_poster),
             contentDescription = "Login background poster",
@@ -77,7 +93,9 @@ fun LoginScreen(
                 textAlign = TextAlign.Center,
                 lineHeight = 40.sp,
                 color = Color.White,
-                modifier = Modifier.width(350.dp).padding(bottom = 15.dp),
+                modifier = Modifier
+                    .width(350.dp)
+                    .padding(bottom = 15.dp),
             )
 
             Text(
@@ -91,18 +109,20 @@ fun LoginScreen(
             )
 
             // Email
-            Column(modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp, horizontal = 20.dp)) {
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
                 Text(
                     text = "Email",
                     fontSize = 14.sp,
+                    color = Color.White,
                     modifier = Modifier.padding(bottom = 5.dp),
                 )
 
                 TextField(
-                    value = state.email,
+                    value = formState.email,
                     onValueChange = viewModel::onEmailChange,
                     placeholder = { Text("Email", fontSize = 14.sp, color = Color.LightGray) },
                     singleLine = true,
+                    supportingText = { emailError?.let { Text(it, color = Color.Red, fontWeight = FontWeight.Bold) } },
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Email,
                         imeAction = ImeAction.Next,
@@ -118,31 +138,31 @@ fun LoginScreen(
                     colors = TextFieldDefaults.colors(
                         focusedContainerColor = Color(0xFF272727),
                         unfocusedContainerColor = Color(0xFF272727),
-
                         focusedIndicatorColor = Color.Transparent,
                         unfocusedIndicatorColor = Color.Transparent,
                         disabledIndicatorColor = Color.Transparent,
-                        errorIndicatorColor = Color.Transparent
+                        errorIndicatorColor = Color.Transparent,
                     ),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
 
             // Password
-            Column(modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp, horizontal = 20.dp)) {
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
                 Text(
                     text = "Password",
                     fontSize = 14.sp,
+                    color = Color.White,
                     modifier = Modifier.padding(bottom = 5.dp),
                 )
 
                 TextField(
-                    value = state.password,
+                    value = formState.password,
                     onValueChange = viewModel::onPasswordChange,
                     placeholder = { Text("Password", fontSize = 14.sp, color = Color.LightGray) },
                     singleLine = true,
-                    visualTransformation = if(passwordVisible) VisualTransformation.None
-                    else PasswordVisualTransformation(),
+                    supportingText = { passwordError?.let { Text(it, color = Color.Red, fontWeight = FontWeight.Bold) } },
+                    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Password,
                         imeAction = ImeAction.Done,
@@ -155,10 +175,8 @@ fun LoginScreen(
                         )
                     },
                     trailingIcon = {
-                        val icon = if(passwordVisible) R.drawable.eye_off
-                        else R.drawable.eye
-                        val description = if(passwordVisible) "Hide password"
-                        else "Show password"
+                        val icon = if (passwordVisible) R.drawable.eye_off else R.drawable.eye
+                        val description = if (passwordVisible) "Hide password" else "Show password"
 
                         Icon(
                             painter = painterResource(icon),
@@ -173,31 +191,44 @@ fun LoginScreen(
                     colors = TextFieldDefaults.colors(
                         focusedContainerColor = Color(0xFF272727),
                         unfocusedContainerColor = Color(0xFF272727),
-
                         focusedIndicatorColor = Color.Transparent,
                         unfocusedIndicatorColor = Color.Transparent,
                         disabledIndicatorColor = Color.Transparent,
-                        errorIndicatorColor = Color.Transparent
+                        errorIndicatorColor = Color.Transparent,
                     ),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
 
+            if (uiState is LoginUiState.Error) {
+                if(emailError.isNullOrEmpty() && passwordError.isNullOrEmpty()) {
+                    Text(
+                        text = (uiState as LoginUiState.Error).message ?: "Login failed",
+                        color = Color.Red,
+                        fontSize = 12.sp,
+                        textAlign = TextAlign.Start,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                    )
+                }
+            }
+
             // Login btn
             Button(
                 onClick = viewModel::handleLogin,
+                enabled = uiState !is LoginUiState.Loading,
                 modifier = Modifier
                     .fillMaxWidth(0.75f)
-                    .padding(vertical = 15.dp, horizontal = 20.dp),
+                    .padding(vertical = 5.dp, horizontal = 20.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color.Red,
                     contentColor = Color.White,
                     disabledContainerColor = Color.Gray,
-                    disabledContentColor = Color.LightGray
-                )
+                    disabledContentColor = Color.LightGray,
+                ),
             ) {
                 Text(
-                    text = if(state.isLoading) "Logging In..." else "Login",
+                    text = if (uiState is LoginUiState.Loading) "Logging In..." else "Login",
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
                 )

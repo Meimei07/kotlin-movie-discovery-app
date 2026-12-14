@@ -1,0 +1,43 @@
+package com.example.moviediscovery
+
+import com.example.moviediscovery.models.LoginModel
+import com.google.gson.annotations.SerializedName
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.http.Body
+import retrofit2.http.GET
+import retrofit2.http.Header
+import retrofit2.http.POST
+
+data class Response<T>(
+    val success: Boolean,
+    val message: String?,
+    val data: T? = null,
+)
+
+data class LoginResponse(
+    @SerializedName("access_token") val token: String?,
+)
+
+data class UserResponse(
+    val name: String,
+    val email: String,
+)
+
+interface AuthApiService {
+    @POST("auth/login")
+    suspend fun login(@Body payload: LoginModel): Response<LoginResponse>
+
+    @POST("auth/logout")
+    suspend fun logout(@Header("Authorization") token: String): Response<Nothing>
+
+    @GET("auth/me")
+    suspend fun me(@Header("Authorization") token: String): Response<UserResponse>
+}
+
+val apiRetrofit: Retrofit = Retrofit.Builder()
+    .baseUrl(BuildConfig.API_BASE_URL)
+    .addConverterFactory(GsonConverterFactory.create())
+    .build()
+
+val authApi: AuthApiService = apiRetrofit.create(AuthApiService::class.java)
