@@ -1,6 +1,5 @@
-package com.example.moviediscovery.ui.login
+package com.example.moviediscovery.ui.auth
 
-import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,7 +29,7 @@ import kotlin.time.Duration.Companion.milliseconds
 @Composable
 fun SplashScreen(
     navController: NavHostController,
-    viewModel: LoginViewModel,
+    viewModel: AuthViewModel,
 ) {
     val context = LocalContext.current
 
@@ -38,8 +37,6 @@ fun SplashScreen(
         // Keep splash screen visible for 2 seconds before checking is user authenticated
         delay(2000.milliseconds)
         val success = viewModel.getUser()
-
-        if(!success) Toast.makeText(context, "Unauthenticated or failed to get user", Toast.LENGTH_SHORT).show()
 
         // If is authenticated and successfully get auth user info, navigate to main
         // Else navigate to auth

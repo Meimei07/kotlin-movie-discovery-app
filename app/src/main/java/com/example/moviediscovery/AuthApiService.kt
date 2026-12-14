@@ -1,6 +1,7 @@
 package com.example.moviediscovery
 
 import com.example.moviediscovery.models.LoginModel
+import com.example.moviediscovery.models.RegisterModel
 import com.google.gson.annotations.SerializedName
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -15,7 +16,7 @@ data class Response<T>(
     val data: T? = null,
 )
 
-data class LoginResponse(
+data class TokenResponse(
     @SerializedName("access_token") val token: String?,
 )
 
@@ -25,8 +26,11 @@ data class UserResponse(
 )
 
 interface AuthApiService {
+    @POST("auth/register")
+    suspend fun register(@Body payload: RegisterModel): Response<TokenResponse>
+
     @POST("auth/login")
-    suspend fun login(@Body payload: LoginModel): Response<LoginResponse>
+    suspend fun login(@Body payload: LoginModel): Response<TokenResponse>
 
     @POST("auth/logout")
     suspend fun logout(@Header("Authorization") token: String): Response<Nothing>

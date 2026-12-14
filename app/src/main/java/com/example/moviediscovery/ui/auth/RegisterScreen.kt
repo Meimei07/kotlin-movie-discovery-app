@@ -1,13 +1,15 @@
-package com.example.moviediscovery.ui.login
+package com.example.moviediscovery.ui.auth
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -19,6 +21,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -42,18 +45,18 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.moviediscovery.R
 
 @Composable
-fun LoginScreen(
+fun RegisterScreen(
     navController: NavHostController,
-    viewModel: LoginViewModel = viewModel(),
+    viewModel: AuthViewModel,
 ) {
-    val uiState by viewModel.uiState.collectAsState()
-    val formState by viewModel.formState.collectAsState()
+    val uiState by viewModel.registerUiState.collectAsState()
+    val formState by viewModel.registerFormState.collectAsState()
 
+    val nameError by viewModel.nameError.collectAsState()
     val emailError by viewModel.emailError.collectAsState()
     val passwordError by viewModel.passwordError.collectAsState()
 
@@ -61,8 +64,11 @@ fun LoginScreen(
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(uiState) {
-        if (uiState is LoginUiState.Success) {
-            navController.navigate("main") {
+        if (uiState is RegisterUiState.Success) {
+            val success = viewModel.getUser()
+            viewModel.resetUiStates()
+
+            navController.navigate(if(success) "main" else "auth") {
                 popUpTo("auth") { inclusive = true }
             }
         }
@@ -71,7 +77,7 @@ fun LoginScreen(
     Box {
         Image(
             painter = painterResource(R.drawable.login_poster),
-            contentDescription = "Login background poster",
+            contentDescription = "Register background poster",
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxSize()
@@ -99,7 +105,7 @@ fun LoginScreen(
             )
 
             Text(
-                text = "Login and let every movie takes you to another world.",
+                text = "Register and let every movie takes you to another world.",
                 textAlign = TextAlign.Center,
                 fontWeight = FontWeight.Black,
                 fontSize = 10.sp,
@@ -107,6 +113,45 @@ fun LoginScreen(
                 lineHeight = 15.sp,
                 modifier = Modifier.width(235.dp),
             )
+
+            // Name
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+                Text(
+                    text = "Name",
+                    fontSize = 14.sp,
+                    color = Color.White,
+                    modifier = Modifier.padding(bottom = 5.dp),
+                )
+
+                TextField(
+                    value = formState.name,
+                    onValueChange = viewModel::onNameChange,
+                    placeholder = { Text("Name", fontSize = 14.sp, color = Color.LightGray) },
+                    singleLine = true,
+                    supportingText = { nameError?.let { Text(it, color = Color.Red, fontWeight = FontWeight.Bold) } },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Email,
+                        imeAction = ImeAction.Next,
+                    ),
+                    leadingIcon = {
+                        Icon(
+                            painter = painterResource(R.drawable.person),
+                            contentDescription = "Name icon",
+                            tint = Color.Gray,
+                        )
+                    },
+                    shape = RoundedCornerShape(24.dp),
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color(0xFF272727),
+                        unfocusedContainerColor = Color(0xFF272727),
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        disabledIndicatorColor = Color.Transparent,
+                        errorIndicatorColor = Color.Transparent,
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
 
             // Email
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
@@ -119,7 +164,7 @@ fun LoginScreen(
 
                 TextField(
                     value = formState.email,
-                    onValueChange = viewModel::onEmailChange,
+                    onValueChange = { viewModel.onEmailChange(it, false) },
                     placeholder = { Text("Email", fontSize = 14.sp, color = Color.LightGray) },
                     singleLine = true,
                     supportingText = { emailError?.let { Text(it, color = Color.Red, fontWeight = FontWeight.Bold) } },
@@ -158,7 +203,7 @@ fun LoginScreen(
 
                 TextField(
                     value = formState.password,
-                    onValueChange = viewModel::onPasswordChange,
+                    onValueChange = { viewModel.onPasswordChange(it, false) },
                     placeholder = { Text("Password", fontSize = 14.sp, color = Color.LightGray) },
                     singleLine = true,
                     supportingText = { passwordError?.let { Text(it, color = Color.Red, fontWeight = FontWeight.Bold) } },
@@ -200,10 +245,10 @@ fun LoginScreen(
                 )
             }
 
-            if (uiState is LoginUiState.Error) {
+            if (uiState is RegisterUiState.Error) {
                 if(emailError.isNullOrEmpty() && passwordError.isNullOrEmpty()) {
                     Text(
-                        text = (uiState as LoginUiState.Error).message ?: "Login failed",
+                        text = (uiState as RegisterUiState.Error).message ?: "Register failed",
                         color = Color.Red,
                         fontSize = 12.sp,
                         textAlign = TextAlign.Start,
@@ -213,13 +258,13 @@ fun LoginScreen(
                 }
             }
 
-            // Login btn
+            // Register btn
             Button(
-                onClick = viewModel::handleLogin,
-                enabled = uiState !is LoginUiState.Loading,
+                onClick = viewModel::handleRegister,
+                enabled = uiState !is RegisterUiState.Loading,
                 modifier = Modifier
                     .fillMaxWidth(0.75f)
-                    .padding(vertical = 5.dp, horizontal = 20.dp),
+                    .padding(start = 20.dp, end = 20.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color.Red,
                     contentColor = Color.White,
@@ -228,10 +273,33 @@ fun LoginScreen(
                 ),
             ) {
                 Text(
-                    text = if (uiState is LoginUiState.Loading) "Logging In..." else "Login",
+                    text = if (uiState is RegisterUiState.Loading) "Registering In..." else "Register",
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
                 )
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.offset(y = (-10).dp),
+            ) {
+                Text(
+                    text = "Already has an account?",
+                    fontSize = 12.sp,
+                    color = Color.LightGray,
+                )
+
+                TextButton(
+                    onClick = { navController.navigate("login") },
+                    modifier = Modifier.offset((-7).dp),
+                ) {
+                    Text(
+                        text = "Login",
+                        fontWeight = FontWeight.Black,
+                        fontSize = 12.sp,
+                        color = Color.Red,
+                    )
+                }
             }
         }
     }

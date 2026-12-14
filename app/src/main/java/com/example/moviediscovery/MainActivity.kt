@@ -45,15 +45,16 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navigation
+import com.example.moviediscovery.ui.auth.AuthViewModel
 import com.example.moviediscovery.ui.credit.AllCreditsScreen
 import com.example.moviediscovery.ui.credit.CreditUiState
 import com.example.moviediscovery.ui.credit.CreditViewModel
 import com.example.moviediscovery.ui.home.AllMoviesScreen
 import com.example.moviediscovery.ui.home.HomeScreen
-import com.example.moviediscovery.ui.login.LoginScreen
-import com.example.moviediscovery.ui.login.LoginViewModel
-import com.example.moviediscovery.ui.login.SplashScreen
+import com.example.moviediscovery.ui.auth.LoginScreen
+import com.example.moviediscovery.ui.auth.SplashScreen
 import com.example.moviediscovery.ui.movieDetails.MovieDetailsScreen
+import com.example.moviediscovery.ui.auth.RegisterScreen
 import com.example.moviediscovery.ui.review.AllReviewsScreen
 import com.example.moviediscovery.ui.review.ReviewViewModel
 import com.example.moviediscovery.ui.search.SearchScreen
@@ -93,9 +94,9 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun MainApp(navController: NavHostController, modifier: Modifier) {
-    // Shared LoginViewModel to SplashScreen and HomeScreen
-    // so that it uses the same user & auth state
-    val viewModel: LoginViewModel = viewModel()
+    // Shared AuthViewModel to SplashScreen, RegisterScreen, LoginScreen, and HomeScreen
+    // so that it reuses the same user & auth state
+    val viewModel: AuthViewModel = viewModel()
 
     NavHost(
         navController = navController,
@@ -106,10 +107,11 @@ fun MainApp(navController: NavHostController, modifier: Modifier) {
         composable(route = "splash") { SplashScreen(navController, viewModel) }
 
         navigation(
-            startDestination = "login",
+            startDestination = "register",
             route = "auth",
         ) {
-            composable(route = "login") { LoginScreen(navController) }
+            composable(route = "register") { RegisterScreen(navController, viewModel) }
+            composable(route = "login") { LoginScreen(navController, viewModel) }
         }
 
         navigation(

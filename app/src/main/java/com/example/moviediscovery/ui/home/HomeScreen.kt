@@ -38,13 +38,13 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.moviediscovery.R
-import com.example.moviediscovery.ui.login.LoginViewModel
-import com.example.moviediscovery.ui.login.LogoutUiState
+import com.example.moviediscovery.ui.auth.AuthViewModel
+import com.example.moviediscovery.ui.auth.LogoutUiState
 
 @Composable
 fun HomeScreen(
     navController: NavHostController,
-    loginViewModel: LoginViewModel,
+    authViewModel: AuthViewModel,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -55,15 +55,17 @@ fun HomeScreen(
     val genreState by homeViewModel.genreUiState.collectAsState()
     val genres = (genreState as? GenreUiState.Success)?.data?.genres.orEmpty()
 
-    val userState by loginViewModel.userInfoState.collectAsState()
-    val logoutUiState by loginViewModel.logoutUiState.collectAsState()
+    val userState by authViewModel.userInfoState.collectAsState()
+    val logoutUiState by authViewModel.logoutUiState.collectAsState()
 
     LaunchedEffect(logoutUiState) {
         when(logoutUiState) {
-            is LogoutUiState.Success ->
-                navController.navigate("auth") {
+            is LogoutUiState.Success -> {
+                authViewModel.resetUiStates()
+                navController.navigate("login") {
                     popUpTo("main") { inclusive = true }
                 }
+            }
             is LogoutUiState.Error ->
                 Toast.makeText(context, (logoutUiState as LogoutUiState.Error).message, Toast.LENGTH_SHORT).show()
             else -> return@LaunchedEffect
@@ -122,7 +124,7 @@ fun HomeScreen(
                     }
 
                     Button(
-                        onClick = loginViewModel::handleLogout
+                        onClick = authViewModel::handleLogout
                     ) {
                         Text("Logout")
                     }
