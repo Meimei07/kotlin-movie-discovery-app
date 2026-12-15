@@ -46,15 +46,19 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navigation
 import com.example.moviediscovery.ui.auth.AuthViewModel
+import com.example.moviediscovery.ui.auth.ForgetPasswordScreen
 import com.example.moviediscovery.ui.credit.AllCreditsScreen
 import com.example.moviediscovery.ui.credit.CreditUiState
 import com.example.moviediscovery.ui.credit.CreditViewModel
 import com.example.moviediscovery.ui.home.AllMoviesScreen
 import com.example.moviediscovery.ui.home.HomeScreen
 import com.example.moviediscovery.ui.auth.LoginScreen
+import com.example.moviediscovery.ui.auth.PasswordViewModel
 import com.example.moviediscovery.ui.auth.SplashScreen
 import com.example.moviediscovery.ui.movieDetails.MovieDetailsScreen
 import com.example.moviediscovery.ui.auth.RegisterScreen
+import com.example.moviediscovery.ui.auth.ResetPasswordScreen
+import com.example.moviediscovery.ui.auth.VerifyOtpScreen
 import com.example.moviediscovery.ui.review.AllReviewsScreen
 import com.example.moviediscovery.ui.review.ReviewViewModel
 import com.example.moviediscovery.ui.search.SearchScreen
@@ -96,7 +100,11 @@ class MainActivity : ComponentActivity() {
 fun MainApp(navController: NavHostController, modifier: Modifier) {
     // Shared AuthViewModel to SplashScreen, RegisterScreen, LoginScreen, and HomeScreen
     // so that it reuses the same user & auth state
-    val viewModel: AuthViewModel = viewModel()
+    val authViewModel: AuthViewModel = viewModel()
+
+    // Shared PasswordViewModel to ForgetPasswordScreen, VerifyOtpScreen, and ResetPasswordScreen
+    // so that it reuses the same email & otp state across the reset flow
+    val passwordViewModel: PasswordViewModel = viewModel()
 
     NavHost(
         navController = navController,
@@ -104,21 +112,24 @@ fun MainApp(navController: NavHostController, modifier: Modifier) {
         modifier = modifier,
     ) {
         // Start at SplashScreen to check user auth status before routing to main or auth
-        composable(route = "splash") { SplashScreen(navController, viewModel) }
+        composable(route = "splash") { SplashScreen(navController, authViewModel) }
 
         navigation(
             startDestination = "register",
             route = "auth",
         ) {
-            composable(route = "register") { RegisterScreen(navController, viewModel) }
-            composable(route = "login") { LoginScreen(navController, viewModel) }
+            composable(route = "register") { RegisterScreen(navController, authViewModel) }
+            composable(route = "login") { LoginScreen(navController, authViewModel) }
+            composable(route = "forget-password") { ForgetPasswordScreen(navController, passwordViewModel) }
+            composable(route = "verify-otp") { VerifyOtpScreen(navController, passwordViewModel) }
+            composable(route = "reset-password") { ResetPasswordScreen(navController, passwordViewModel) }
         }
 
         navigation(
             startDestination = "home",
             route = "main",
         ) {
-            composable(route = "home") { HomeScreen(navController, viewModel) }
+            composable(route = "home") { HomeScreen(navController, authViewModel) }
             composable(
                 route = "movie-details/{id}",
                 arguments = listOf(navArgument("id") { type = NavType.IntType }),

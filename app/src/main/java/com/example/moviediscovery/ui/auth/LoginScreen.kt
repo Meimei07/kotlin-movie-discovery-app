@@ -205,6 +205,21 @@ fun LoginScreen(
                 )
             }
 
+            // Forget password btn
+            TextButton({ navController.navigate("forget-password") }) {
+                Text(
+                    text = "Forget password",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 12.sp,
+                    textAlign = TextAlign.End,
+                    color = Color.LightGray,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(end = 10.dp)
+                        .offset(y = (-15).dp),
+                )
+            }
+
             if (uiState is LoginUiState.Error) {
                 if(emailError.isNullOrEmpty() && passwordError.isNullOrEmpty()) {
                     Text(

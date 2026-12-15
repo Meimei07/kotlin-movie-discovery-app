@@ -2,6 +2,9 @@ package com.example.moviediscovery
 
 import com.example.moviediscovery.models.LoginModel
 import com.example.moviediscovery.models.RegisterModel
+import com.example.moviediscovery.ui.auth.ForgetPasswordRequest
+import com.example.moviediscovery.ui.auth.ResetPasswordRequest
+import com.example.moviediscovery.ui.auth.VerifyOtpRequest
 import com.google.gson.annotations.SerializedName
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -31,6 +34,15 @@ interface AuthApiService {
 
     @POST("auth/login")
     suspend fun login(@Body payload: LoginModel): Response<TokenResponse>
+
+    @POST("auth/forget-password")
+    suspend fun forgetPassword(@Body payload: ForgetPasswordRequest): Response<Nothing>
+
+    @POST("auth/verify-otp")
+    suspend fun verifyOtp(@Body payload: VerifyOtpRequest): Response<Nothing>
+
+    @POST("auth/reset-password")
+    suspend fun resetPassword(@Body payload: ResetPasswordRequest): Response<Nothing>
 
     @POST("auth/logout")
     suspend fun logout(@Header("Authorization") token: String): Response<Nothing>
