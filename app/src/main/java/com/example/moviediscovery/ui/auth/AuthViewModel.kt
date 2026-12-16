@@ -27,6 +27,7 @@ sealed interface RegisterUiState {
 }
 
 data class UserState(
+    val id: String = "",
     val name: String = "",
     val email: String = "",
 )
@@ -256,6 +257,7 @@ class AuthViewModel(application: Application): AndroidViewModel(application) {
             if (res.success && res.data != null) {
                 _userInfoState.update {
                     it.copy(
+                        id = res.data.id,
                         name = res.data.name,
                         email = res.data.email,
                     )

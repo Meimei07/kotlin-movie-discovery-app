@@ -12,7 +12,6 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
-
 data class Response<T>(
     val success: Boolean,
     val message: String?,
@@ -24,6 +23,7 @@ data class TokenResponse(
 )
 
 data class UserResponse(
+    val id: String,
     val name: String,
     val email: String,
 )
@@ -51,9 +51,9 @@ interface AuthApiService {
     suspend fun me(@Header("Authorization") token: String): Response<UserResponse>
 }
 
-val apiRetrofit: Retrofit = Retrofit.Builder()
+val authRetrofit: Retrofit = Retrofit.Builder()
     .baseUrl(BuildConfig.API_BASE_URL)
     .addConverterFactory(GsonConverterFactory.create())
     .build()
 
-val authApi: AuthApiService = apiRetrofit.create(AuthApiService::class.java)
+val authApi: AuthApiService = authRetrofit.create(AuthApiService::class.java)

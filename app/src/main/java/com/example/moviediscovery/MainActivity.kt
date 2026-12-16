@@ -59,6 +59,7 @@ import com.example.moviediscovery.ui.movieDetails.MovieDetailsScreen
 import com.example.moviediscovery.ui.auth.RegisterScreen
 import com.example.moviediscovery.ui.auth.ResetPasswordScreen
 import com.example.moviediscovery.ui.auth.VerifyOtpScreen
+import com.example.moviediscovery.ui.profile.ProfileScreen
 import com.example.moviediscovery.ui.review.AllReviewsScreen
 import com.example.moviediscovery.ui.review.ReviewViewModel
 import com.example.moviediscovery.ui.search.SearchScreen
@@ -98,7 +99,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun MainApp(navController: NavHostController, modifier: Modifier) {
-    // Shared AuthViewModel to SplashScreen, RegisterScreen, LoginScreen, and HomeScreen
+    // Shared AuthViewModel to SplashScreen, RegisterScreen, LoginScreen, HomeScreen, and ProfileScreen
     // so that it reuses the same user & auth state
     val authViewModel: AuthViewModel = viewModel()
 
@@ -166,6 +167,8 @@ fun MainApp(navController: NavHostController, modifier: Modifier) {
             }
 
             composable(route = "search") { SearchScreen(navController) }
+
+            composable(route = "profile") { ProfileScreen(navController, authViewModel) }
         }
 
     }
