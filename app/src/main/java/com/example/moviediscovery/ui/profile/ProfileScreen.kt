@@ -35,6 +35,7 @@ import androidx.navigation.NavHostController
 import com.example.moviediscovery.R
 import com.example.moviediscovery.ui.auth.AuthViewModel
 import com.example.moviediscovery.ui.auth.LogoutUiState
+
 @Composable
 fun ProfileScreen(
     navController: NavHostController,
@@ -352,7 +353,7 @@ fun ProfileScreen(
 
     if(isDeleteAccountDialogOpen) {
         DeleteAccountDialog(
-            onConfirm = { profileViewModel.deleteAccount(userState.id) },
+            onConfirm = profileViewModel::deleteAccount,
             onDismiss = { isDeleteAccountDialogOpen = false },
             isDeleting = (deleteAccountUiState is DeleteAccountUiState.Loading),
         )
@@ -362,7 +363,7 @@ fun ProfileScreen(
         UpdateNameDialog(
             name = name,
             onNameChange = { profileViewModel.onNameChange(it) },
-            onConfirm = { profileViewModel.updateName(userState.id) },
+            onConfirm = profileViewModel::updateName,
             onDismiss = { isUpdatingNameDialogOpen = false },
             isUpdating = updateNameUiState is UpdateNameUiState.Loading,
             error = nameError,

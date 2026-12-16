@@ -49,7 +49,7 @@ class ProfileViewModel(application: Application): AndroidViewModel(application) 
         _name.value = newName
     }
 
-    fun updateName(id: String) {
+    fun updateName() {
         if(_name.value.isEmpty()) {
             _nameError.value = "Name is required."
 
@@ -67,7 +67,6 @@ class ProfileViewModel(application: Application): AndroidViewModel(application) 
 
             try {
                 val res = userApi.updateUser(
-                    id,
                     "Bearer $token",
                     UpdateNameRequest(_name.value),
                 )
@@ -94,14 +93,14 @@ class ProfileViewModel(application: Application): AndroidViewModel(application) 
         }
     }
 
-    fun deleteAccount(id: String) {
+    fun deleteAccount() {
         _deleteAccountUiState.value = DeleteAccountUiState.Loading
 
         viewModelScope.launch {
             val token = tokenManager.getToken()
 
             try {
-                val res = userApi.deleteUser(id, "Bearer $token")
+                val res = userApi.deleteUser("Bearer $token")
 
                 if(res.success) {
                     _deleteAccountUiState.value = DeleteAccountUiState.Success
