@@ -1,5 +1,6 @@
 package com.example.moviediscovery.ui.auth
 
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -36,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -61,6 +63,7 @@ fun LoginScreen(
 
     val scrollState = rememberScrollState()
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
 
     LaunchedEffect(uiState) {
         if (uiState is LoginUiState.Success) {
@@ -70,6 +73,7 @@ fun LoginScreen(
             navController.navigate(if(success) "main" else "login") {
                 popUpTo("login") { inclusive = true }
             }
+            Toast.makeText(context, "Logged In!", Toast.LENGTH_SHORT).show()
         }
     }
 

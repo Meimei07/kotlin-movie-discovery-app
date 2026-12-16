@@ -102,6 +102,16 @@ class PasswordViewModel: ViewModel() {
     }
 
     fun forgetPassword() {
+        if(_email.value.isEmpty()) {
+            _emailError.value = "Email is required."
+
+            viewModelScope.launch {
+                delay(5000.milliseconds)
+                _emailError.value = null
+            }
+            return
+        }
+
         _forgetPasswordUiState.value = ForgetPasswordUiState.Loading
         resetErrorFields()
 
@@ -132,6 +142,16 @@ class PasswordViewModel: ViewModel() {
     }
 
     fun verifyOtp() {
+        if(_otp.value.isEmpty()) {
+            _otpError.value = "OTP is required."
+
+            viewModelScope.launch {
+                delay(5000.milliseconds)
+                _otpError.value = null
+            }
+            return
+        }
+
         _verifyOtpUiState.value = VerifyOtpUiState.Loading
         resetErrorFields()
 
@@ -162,6 +182,24 @@ class PasswordViewModel: ViewModel() {
     }
 
     fun resetPassword() {
+        if(_password.value.isEmpty()) {
+            _passwordError.value = "New password is required."
+
+            viewModelScope.launch {
+                delay(5000.milliseconds)
+                _passwordError.value = null
+            }
+        }
+        if(_passwordConfirm.value.isEmpty()) {
+            _passwordConfirmError.value = "Confirm password is required."
+
+            viewModelScope.launch {
+                delay(5000.milliseconds)
+                _passwordConfirmError.value = null
+            }
+            return
+        }
+
         _resetPasswordUiState.value = ResetPasswordUiState.Loading
         resetErrorFields()
 

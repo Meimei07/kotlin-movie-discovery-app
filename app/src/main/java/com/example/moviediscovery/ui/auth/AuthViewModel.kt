@@ -93,6 +93,32 @@ class AuthViewModel(application: Application): AndroidViewModel(application) {
     }
 
     fun handleRegister() {
+        if(_registerFormState.value.name.isEmpty()) {
+            _nameError.value = "Name is required."
+
+            viewModelScope.launch {
+                delay(5000.milliseconds)
+                _nameError.value = null
+            }
+        }
+        if(_registerFormState.value.email.isEmpty()) {
+            _emailError.value = "Email is required."
+
+            viewModelScope.launch {
+                delay(5000.milliseconds)
+                _emailError.value = null
+            }
+        }
+        if(_registerFormState.value.password.isEmpty()) {
+            _passwordError.value = "Password is required."
+
+            viewModelScope.launch {
+                delay(5000.milliseconds)
+                _passwordError.value = null
+            }
+            return
+        }
+
         _registerUiState.value = RegisterUiState.Loading
         resetErrorFields()
 
@@ -131,6 +157,24 @@ class AuthViewModel(application: Application): AndroidViewModel(application) {
     }
 
     fun handleLogin() {
+        if(_loginFormState.value.email.isEmpty()) {
+            _emailError.value = "Email is required."
+
+            viewModelScope.launch {
+                delay(5000.milliseconds)
+                _emailError.value = null
+            }
+        }
+        if(_loginFormState.value.password.isEmpty()) {
+            _passwordError.value = "Password is required."
+
+            viewModelScope.launch {
+                delay(5000.milliseconds)
+                _passwordError.value = null
+            }
+            return
+        }
+
         _loginUiState.value  = LoginUiState.Loading
         resetErrorFields()
 

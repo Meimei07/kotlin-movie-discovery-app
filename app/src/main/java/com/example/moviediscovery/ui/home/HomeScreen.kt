@@ -56,21 +56,6 @@ fun HomeScreen(
     val genres = (genreState as? GenreUiState.Success)?.data?.genres.orEmpty()
 
     val userState by authViewModel.userInfoState.collectAsState()
-    val logoutUiState by authViewModel.logoutUiState.collectAsState()
-
-    LaunchedEffect(logoutUiState) {
-        when(logoutUiState) {
-            is LogoutUiState.Success -> {
-                authViewModel.resetUiStates()
-                navController.navigate("login") {
-                    popUpTo("main") { inclusive = true }
-                }
-            }
-            is LogoutUiState.Error ->
-                Toast.makeText(context, (logoutUiState as LogoutUiState.Error).message, Toast.LENGTH_SHORT).show()
-            else -> return@LaunchedEffect
-        }
-    }
 
     LaunchedEffect(homeViewModel) {
         homeViewModel.event.collect { event ->
@@ -121,12 +106,6 @@ fun HomeScreen(
                             )
                             Text("👋")
                         }
-                    }
-
-                    Button(
-                        onClick = authViewModel::handleLogout
-                    ) {
-                        Text("Logout")
                     }
                 }
             }
