@@ -2,6 +2,7 @@ package com.example.moviediscovery.ui.profile
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
@@ -25,6 +26,7 @@ fun DeleteAccountDialog(
     isDeleting: Boolean,
 ) {
     AlertDialog(
+        modifier = Modifier.fillMaxWidth(),
         onDismissRequest = onDismiss,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {

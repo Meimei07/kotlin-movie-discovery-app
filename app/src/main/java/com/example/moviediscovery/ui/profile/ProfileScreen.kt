@@ -41,8 +41,14 @@ fun ProfileScreen(
     authViewModel: AuthViewModel,
 ) {
     val profileViewModel: ProfileViewModel = viewModel()
+
     var isDeleteAccountDialogOpen by remember { mutableStateOf(false) }
     val deleteAccountUiState by profileViewModel.deleteAccountUiState.collectAsState()
+
+    var isUpdatingNameDialogOpen by remember { mutableStateOf(false) }
+    val updateNameUiState by profileViewModel.updateNameUiState.collectAsState()
+    val name by profileViewModel.name.collectAsState()
+    val nameError by profileViewModel.nameError.collectAsState()
 
     val userState by authViewModel.userInfoState.collectAsState()
     val logoutUiState by authViewModel.logoutUiState.collectAsState()
@@ -76,9 +82,25 @@ fun ProfileScreen(
         }
     }
 
+    LaunchedEffect(updateNameUiState) {
+        when(updateNameUiState) {
+            is UpdateNameUiState.Success -> {
+                // Refetch user after successfully update name
+                authViewModel.getUser()
+
+                profileViewModel.resetUpdateNameUiState()
+                isUpdatingNameDialogOpen = false
+                Toast.makeText(context, "Name updated!", Toast.LENGTH_SHORT).show()
+            }
+            else -> return@LaunchedEffect
+        }
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 25.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 25.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
@@ -124,7 +146,13 @@ fun ProfileScreen(
                 Row(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 15.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 15.dp)
+                        .clickable {
+                            profileViewModel.onNameChange(userState.name)
+                            isUpdatingNameDialogOpen = true
+                        },
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
@@ -159,7 +187,9 @@ fun ProfileScreen(
                 Row(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 15.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 15.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
@@ -188,7 +218,9 @@ fun ProfileScreen(
                 Row(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 15.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 15.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
@@ -232,7 +264,9 @@ fun ProfileScreen(
                 Row(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 15.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 15.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
@@ -321,6 +355,17 @@ fun ProfileScreen(
             onConfirm = { profileViewModel.deleteAccount(userState.id) },
             onDismiss = { isDeleteAccountDialogOpen = false },
             isDeleting = (deleteAccountUiState is DeleteAccountUiState.Loading),
+        )
+    }
+
+    if(isUpdatingNameDialogOpen) {
+        UpdateNameDialog(
+            name = name,
+            onNameChange = { profileViewModel.onNameChange(it) },
+            onConfirm = { profileViewModel.updateName(userState.id) },
+            onDismiss = { isUpdatingNameDialogOpen = false },
+            isUpdating = updateNameUiState is UpdateNameUiState.Loading,
+            error = nameError,
         )
     }
 }

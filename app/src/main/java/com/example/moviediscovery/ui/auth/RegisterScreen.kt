@@ -130,7 +130,7 @@ fun RegisterScreen(
                     singleLine = true,
                     supportingText = { nameError?.let { Text(it, color = Color.Red, fontWeight = FontWeight.Bold) } },
                     keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Email,
+                        keyboardType = KeyboardType.Text,
                         imeAction = ImeAction.Next,
                     ),
                     leadingIcon = {
