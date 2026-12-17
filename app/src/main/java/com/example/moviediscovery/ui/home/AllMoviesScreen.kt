@@ -4,16 +4,21 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -100,28 +105,91 @@ fun AllMoviesScreen(
                 .padding(15.dp),
         ) {
             Column() {
-                // scrollable 2-grid column
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
-                    state = gridState,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(vertical = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    when(type) {
-                        "now_playing" -> {
-                            items(nowPlayingMovies, key = { it.id }) {
-                                NowPlayingItem(it) {
-                                    viewModel.onMovieClick(it.id)
+                when(type) {
+                    "now_playing" -> {
+                        when {
+                            // Error
+                            nowPlayingState.error != null && nowPlayingMovies.isEmpty() -> {
+                                Column(
+                                    modifier = Modifier.fillMaxSize(),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
+                                    Text(
+                                        "Error: ${nowPlayingState.error}",
+                                        color = MaterialTheme.colorScheme.error
+                                    )
+
+                                    Spacer(modifier = Modifier.height(8.dp))
+
+                                    Button(onClick = { viewModel.fetchNowPlayingMovies() }) {
+                                        Text("Retry")
+                                    }
+                                }
+                            }
+
+                            // Loading
+                            nowPlayingState.movies.isEmpty() -> { AllMoviesSkeleton() }
+
+                            // Movie list
+                            else -> {
+                                LazyVerticalGrid(
+                                    columns = GridCells.Fixed(2),
+                                    state = gridState,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(vertical = 10.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    items(nowPlayingMovies, key = { it.id }) {
+                                        NowPlayingItem(it) {
+                                            viewModel.onMovieClick(it.id)
+                                        }
+                                    }
                                 }
                             }
                         }
-                        "popular" -> {
-                            items(popularMovies, key = { it.id }) {
-                                NowPlayingItem(it) {
-                                    viewModel.onMovieClick(it.id)
+                    }
+
+                    "popular" -> {
+                        when {
+                            // Error
+                            popularState.error != null && popularMovies.isEmpty() -> {
+                                Column(
+                                    modifier = Modifier.fillMaxSize(),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
+                                    Text("Error: ${popularState.error}", color = MaterialTheme.colorScheme.error)
+
+                                    Spacer(modifier = Modifier.height(8.dp))
+
+                                    Button(onClick = { viewModel.fetchPopular() }) {
+                                        Text("Retry")
+                                    }
+                                }
+                            }
+
+                            // Loading
+                            popularState.movies.isEmpty() -> { AllMoviesSkeleton() }
+
+                            // Movie list
+                            else -> {
+                                LazyVerticalGrid(
+                                    columns = GridCells.Fixed(2),
+                                    state = gridState,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(vertical = 10.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    items(popularMovies, key = { it.id }) {
+                                        NowPlayingItem(it) {
+                                            viewModel.onMovieClick(it.id)
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -142,14 +210,6 @@ fun AllMoviesScreen(
                     }
                 }
             }
-
-            // First load: centered on the whole screen, drawn on top of the list
-//            if (
-//                (isNowPlayingLoading && nowPlayingMovies.isEmpty())
-//                || (isPopularLoading && popularMovies.isEmpty())
-//            ) {
-//                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-//            }
         }
     }
 }
