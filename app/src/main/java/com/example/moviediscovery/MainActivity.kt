@@ -59,6 +59,7 @@ import com.example.moviediscovery.ui.movieDetails.MovieDetailsScreen
 import com.example.moviediscovery.ui.auth.RegisterScreen
 import com.example.moviediscovery.ui.auth.ResetPasswordScreen
 import com.example.moviediscovery.ui.auth.VerifyOtpScreen
+import com.example.moviediscovery.ui.favourite.FavouriteScreen
 import com.example.moviediscovery.ui.profile.ProfileScreen
 import com.example.moviediscovery.ui.review.AllReviewsScreen
 import com.example.moviediscovery.ui.review.ReviewViewModel
@@ -136,7 +137,7 @@ fun MainApp(navController: NavHostController, modifier: Modifier) {
                 arguments = listOf(navArgument("id") { type = NavType.IntType }),
             ) { backStackEntry ->
                 val id = backStackEntry.arguments?.getInt("id")
-                MovieDetailsScreen(navController, id)
+                MovieDetailsScreen(navController, id, authViewModel)
             }
             composable(
                 route = "reviews/{movie_id}",
@@ -167,6 +168,8 @@ fun MainApp(navController: NavHostController, modifier: Modifier) {
             }
 
             composable(route = "search") { SearchScreen(navController) }
+
+            composable(route = "favourite") { FavouriteScreen() }
 
             composable(route = "profile") { ProfileScreen(navController, authViewModel) }
         }
@@ -259,6 +262,7 @@ fun BottomBar(navController: NavHostController) {
     val routes = listOf(
         "home",
         "search",
+        "favourite",
         "profile",
     )
 
@@ -290,6 +294,7 @@ fun BottomBar(navController: NavHostController) {
                             when (route) {
                                 "home" -> R.drawable.home
                                 "search" -> R.drawable.search
+                                "favourite" -> R.drawable.favorite
                                 "profile" -> R.drawable.person
                                 else -> R.drawable.home
                             }
@@ -302,6 +307,7 @@ fun BottomBar(navController: NavHostController) {
                         when (route) {
                             "home" -> "Home"
                             "search" -> "Search"
+                            "favourite" -> "Favourite"
                             "profile" -> "Profile"
                             else -> "Home"
                         },

@@ -55,15 +55,18 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.example.moviediscovery.R
+import com.example.moviediscovery.ui.auth.AuthViewModel
 import com.example.moviediscovery.ui.credit.CastItem
 import com.example.moviediscovery.ui.credit.CrewItem
+import com.example.moviediscovery.ui.favourite.FavouriteMovieUiState
+import com.example.moviediscovery.ui.favourite.FavouriteViewModel
 import kotlin.math.round
 
 @Composable
 fun MovieDetailsScreen(
     navController: NavController,
     movieId: Int?,
-    viewModel: MovieDetailsViewModel = viewModel(),
+    authViewModel: AuthViewModel,
 ) {
     val context = LocalContext.current
     if(movieId == null) {
@@ -71,18 +74,23 @@ fun MovieDetailsScreen(
         return
     }
 
+    val movieDetailsViewModel: MovieDetailsViewModel = viewModel()
     val uriHandler = LocalUriHandler.current
-    val state by viewModel.uiState.collectAsState()
+    val state by movieDetailsViewModel.uiState.collectAsState()
     val movie = (state as? MovieDetailsUiState.Success)?.data
     var activeTab by remember { mutableStateOf("storyline") }
 
+    val favouriteViewModel: FavouriteViewModel = viewModel()
+    val favouriteMovieUiState by favouriteViewModel.favouriteMovieUiState.collectAsState()
+    val isFavourite = authViewModel.userInfoState.collectAsState().value.movieIds.contains(movieId)
+
     // Fetch once per movie id, not on every recomposition
     LaunchedEffect(movieId) {
-        viewModel.fetchMovieDetails(movieId)
+        movieDetailsViewModel.fetchMovieDetails(movieId)
     }
 
-    LaunchedEffect(viewModel) {
-        viewModel.event.collect { event ->
+    LaunchedEffect(movieDetailsViewModel) {
+        movieDetailsViewModel.event.collect { event ->
             when(event) {
                 is MovieDetailsViewModel.UiEvent.NavigateToAllReviews -> {
                     navController.navigate("reviews/${event.movieId}")
@@ -94,6 +102,28 @@ fun MovieDetailsScreen(
                     navController.navigate("credits/crew/${event.movieId}")
                 }
             }
+        }
+    }
+
+    LaunchedEffect(favouriteMovieUiState) {
+        when(val uiState = favouriteMovieUiState) {
+            is FavouriteMovieUiState.Success -> {
+                // Refetch user so userState.movieIds stays updated across all screens
+                authViewModel.getUser()
+                favouriteViewModel.resetFavouriteMovieUiState()
+
+                // Use the instant response (uiState.isFavourite) from the API response for immediate Toast feedback
+                Toast.makeText(
+                    context,
+                    if(uiState.isFavourite) "Added to favourite"
+                    else "Removed from favourite",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+            is FavouriteMovieUiState.Error -> {
+                Toast.makeText(context, uiState.message, Toast.LENGTH_SHORT).show()
+            }
+            else -> return@LaunchedEffect
         }
     }
 
@@ -174,18 +204,33 @@ fun MovieDetailsScreen(
                 }
 
                 // Back btn
-                Image(
-                    painter = painterResource(R.drawable.arrow_left),
-                    contentDescription = "arrow left icon",
-                    colorFilter = ColorFilter.tint(Color.White),
+                Row(
                     modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(top = 50.dp, start = 15.dp)
-                        .size(30.dp)
-                        .clickable {
-                            navController.popBackStack()
-                        },
-                )
+                        .fillMaxWidth()
+                        .padding(top = 50.dp, start = 15.dp, end = 15.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.arrow_left),
+                        contentDescription = "arrow left icon",
+                        tint = Color.White,
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clickable {
+                                navController.popBackStack()
+                            },
+                    )
+                    Icon(
+                        painter = painterResource(R.drawable.favorite),
+                        contentDescription = "favorite icon",
+                        tint = if(isFavourite) Color.Red else Color.White,
+                        modifier = Modifier
+                            .size(35.dp)
+                            .clickable {
+                                favouriteViewModel.addFavouriteMovie(movieId)
+                            },
+                    )
+                }
             }
 
             // Trailer btn - Rating - Duration
@@ -501,7 +546,7 @@ fun MovieDetailsScreen(
                                         text = "See all casts",
                                         fontSize = 12.sp,
                                         modifier = Modifier.clickable {
-                                            movie?.id?.let { id -> viewModel.onAllCastsClick(id) }
+                                            movie?.id?.let { id -> movieDetailsViewModel.onAllCastsClick(id) }
                                         }
                                     )
                                     Icon(
@@ -561,7 +606,7 @@ fun MovieDetailsScreen(
                                         text = "See all crews",
                                         fontSize = 12.sp,
                                         modifier = Modifier.clickable {
-                                            movie?.id?.let { id -> viewModel.onAllCrewsClick(id) }
+                                            movie?.id?.let { id -> movieDetailsViewModel.onAllCrewsClick(id) }
                                         }
                                     )
                                     Icon(
@@ -621,7 +666,7 @@ fun MovieDetailsScreen(
                                         text = "See all reviews",
                                         fontSize = 12.sp,
                                         modifier = Modifier.clickable {
-                                            movie?.id?.let { id -> viewModel.onAllReviewsClick(id) }
+                                            movie?.id?.let { id -> movieDetailsViewModel.onAllReviewsClick(id) }
                                         }
                                     )
                                     Icon(

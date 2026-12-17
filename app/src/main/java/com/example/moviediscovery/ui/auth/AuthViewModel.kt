@@ -8,6 +8,7 @@ import com.example.moviediscovery.TokenManager
 import com.example.moviediscovery.authApi
 import com.example.moviediscovery.models.LoginModel
 import com.example.moviediscovery.models.RegisterModel
+import com.google.gson.annotations.SerializedName
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -30,6 +31,7 @@ data class UserState(
     val id: String = "",
     val name: String = "",
     val email: String = "",
+    @SerializedName("favourite_movie_ids") val movieIds: List<Int> = emptyList(),
 )
 
 sealed interface LoginUiState {
@@ -260,6 +262,7 @@ class AuthViewModel(application: Application): AndroidViewModel(application) {
                         id = res.data.id,
                         name = res.data.name,
                         email = res.data.email,
+                        movieIds = res.data.movieIds,
                     )
                 }
                 true
