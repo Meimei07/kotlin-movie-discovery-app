@@ -52,6 +52,7 @@ fun ProfileScreen(
     val nameError by profileViewModel.nameError.collectAsState()
 
     val userState by authViewModel.userInfoState.collectAsState()
+    val favouriteMoviesCount = userState.movieIds.size
     val logoutUiState by authViewModel.logoutUiState.collectAsState()
     val context = LocalContext.current
 
@@ -190,7 +191,8 @@ fun ProfileScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 15.dp),
+                        .padding(bottom = 15.dp)
+                        .clickable { navController.navigate("favourite") },
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
@@ -205,7 +207,13 @@ fun ProfileScreen(
                             modifier = Modifier.padding(start = 5.dp)
                         )
                     }
-                    Row {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = "$favouriteMoviesCount",
+                            color = Color.Gray,
+                            fontSize = 12.sp,
+                            modifier = Modifier.padding(end = 5.dp)
+                        )
                         Icon(
                             painter = painterResource(R.drawable.arrow_forward),
                             contentDescription = "arrow forward icon",

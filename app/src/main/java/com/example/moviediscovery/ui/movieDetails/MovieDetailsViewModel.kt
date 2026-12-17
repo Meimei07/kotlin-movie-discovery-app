@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import kotlin.collections.emptyList
 
 sealed interface MovieDetailsUiState {
     object Loading: MovieDetailsUiState
@@ -49,12 +50,14 @@ class MovieDetailsViewModel: ViewModel() {
                     posterPath = res.posterPath,
                     releasedDate = res.releasedDate,
                     rating = res.rating,
-                    casts = res.credits.cast,
-                    crews = res.credits.crew.filter { c -> c.job.contains("Producer") || c.job.contains("Director") || c.job.contains("Writer") },
-                    trailer = res.videos.results.find { v -> v.type == "Trailer" && v.site == "YouTube" }?.key ?: "",
+                    casts = res.credits?.cast ?: emptyList(),
+                    crews = res.credits?.crew?.filter { c ->
+                        c.job.contains("Producer") || c.job.contains("Director") || c.job.contains("Writer")
+                    } ?: emptyList(),
+                    trailer = res.videos?.results?.find { v -> v.type == "Trailer" && v.site == "YouTube" }?.key ?: "",
                     budget = res.budget,
                     revenue = res.revenue,
-                    reviews = res.reviews.results,
+                    reviews = res.reviews?.results ?: emptyList(),
                 )
                 _uiState.value = MovieDetailsUiState.Success(movieDetails)
                 Log.d("Fetch details", "details: " + res.title)

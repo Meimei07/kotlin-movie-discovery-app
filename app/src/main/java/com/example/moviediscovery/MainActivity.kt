@@ -169,7 +169,7 @@ fun MainApp(navController: NavHostController, modifier: Modifier) {
 
             composable(route = "search") { SearchScreen(navController) }
 
-            composable(route = "favourite") { FavouriteScreen() }
+            composable(route = "favourite") { FavouriteScreen(navController, authViewModel) }
 
             composable(route = "profile") { ProfileScreen(navController, authViewModel) }
         }
@@ -186,6 +186,7 @@ fun TopBar(navController: NavHostController) {
         "reviews/{movie_id}",
         "credits/{type}/{movie_id}",
         "all-movies/{type}",
+        "favourite",
     )
 
     if(!routes.contains(currentRoute)) return
@@ -226,6 +227,12 @@ fun TopBar(navController: NavHostController) {
             } else {
                 "All popular movies"
             }
+        }
+        "favourite" -> {
+            val authViewModel: AuthViewModel = viewModel()
+            val count = authViewModel.userInfoState.collectAsState().value.movieIds.size
+
+            label("Favourite movies", count)
         }
         else -> return
     }

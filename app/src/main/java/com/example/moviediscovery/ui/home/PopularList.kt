@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,28 +28,35 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.moviediscovery.R
-import com.example.moviediscovery.models.GenreModel
 import com.example.moviediscovery.models.MovieModel
 import kotlin.math.round
 
 @Composable
-fun PopularList(movies: List<MovieModel>, genres: List<GenreModel>, onMovieClick: (MovieModel) -> Unit) {
+fun PopularList(
+    movies: List<MovieModel>,
+    onMovieClick: (MovieModel) -> Unit,
+) {
     // Plain Column, not LazyColumn: because only render 5 items
     // This is placed inside HomeScreen's LazyColumn,
     // and a vertically scrolling list can't be nested in another one.
     Column(modifier = Modifier.padding(horizontal = 7.dp)) {
         movies.take(5).forEach { movie ->
             key(movie.id) {
-                PopularItem(movie, genres, onMovieClick)
+                PopularItem(movie, onMovieClick)
             }
         }
     }
 }
 
 @Composable
-fun PopularItem(movie: MovieModel, genres: List<GenreModel>, onClick: (MovieModel) -> Unit) {
+fun PopularItem(movie: MovieModel, onClick: (MovieModel) -> Unit) {
+    val homeViewModel: HomeViewModel = viewModel()
+    val genreState by homeViewModel.genreUiState.collectAsState()
+    val genres = (genreState as? GenreUiState.Success)?.data?.genres.orEmpty()
+
     Row(
         modifier = Modifier
             .padding(horizontal = 10.dp, vertical = 10.dp)
@@ -62,7 +71,7 @@ fun PopularItem(movie: MovieModel, genres: List<GenreModel>, onClick: (MovieMode
         AsyncImage(
             model = if(movie.backdropPath.isNullOrBlank() && movie.posterPath.isNullOrBlank())
                 R.drawable.no_image
-                else "https://image.tmdb.org/t/p/w500${movie.posterPath ?: movie.backdropPath}",
+            else "https://image.tmdb.org/t/p/w500${movie.posterPath ?: movie.backdropPath}",
             contentDescription = movie.title,
             modifier = Modifier
                 .width(110.dp)

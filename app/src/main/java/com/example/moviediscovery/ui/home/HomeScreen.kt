@@ -47,13 +47,9 @@ fun HomeScreen(
     authViewModel: AuthViewModel,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
-
     val homeViewModel: HomeViewModel = viewModel()
     val nowPlayingState by homeViewModel.nowPlayingUiState.collectAsState()
     val popularState by homeViewModel.popularUiState.collectAsState()
-    val genreState by homeViewModel.genreUiState.collectAsState()
-    val genres = (genreState as? GenreUiState.Success)?.data?.genres.orEmpty()
 
     val userState by authViewModel.userInfoState.collectAsState()
 
@@ -220,7 +216,7 @@ fun HomeScreen(
 
                 // Movie list
                 else -> {
-                    PopularList(popularState.movies, genres) {
+                    PopularList(popularState.movies) {
                         homeViewModel.onMovieClick(it.id)
                     }
                 }

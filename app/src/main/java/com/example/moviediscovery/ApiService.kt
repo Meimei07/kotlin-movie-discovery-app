@@ -26,13 +26,13 @@ data class MovieDetailsResponse(
     val title: String,
     val overview: String?,
     val genres: List<GenreModel>,
-    val status: String,
-    val credits: CreditResponse,
-    val videos: Video,
+    val status: String?,
+    val credits: CreditResponse?,
+    val videos: Video?,
     val budget: Long?,
     val revenue: Long?,
-    val reviews: ReviewResponse,
-    @SerializedName("runtime") val duration: Int,
+    val reviews: ReviewResponse?,
+    @SerializedName("runtime") val duration: Int?,
     @SerializedName("backdrop_path") val backdropPath: String?,
     @SerializedName("poster_path") val posterPath: String?,
     @SerializedName("release_date") val releasedDate: String?,
@@ -59,6 +59,9 @@ interface MovieApi {
 
     @GET("movie/{id}?append_to_response=credits,crews,videos,reviews")
     suspend fun getMovieDetails(@Path("id") id: Int): MovieDetailsResponse
+
+    @GET("movie/{id}")
+    suspend fun getMovieById(@Path("id") id: Int): MovieDetailsResponse
 
     @GET("movie/{id}/reviews")
     suspend fun getReviews(
