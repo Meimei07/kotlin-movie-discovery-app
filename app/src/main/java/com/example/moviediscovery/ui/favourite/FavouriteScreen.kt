@@ -48,6 +48,7 @@ import com.example.moviediscovery.R
 import com.example.moviediscovery.models.MovieDetailsModel
 import com.example.moviediscovery.navigation.AppRoutes
 import com.example.moviediscovery.ui.auth.AuthViewModel
+import com.example.moviediscovery.ui.home.formatDate
 import kotlin.math.round
 
 @Composable
@@ -275,7 +276,7 @@ fun FavouriteItem(
                     modifier = Modifier.width(18.dp)
                 )
                 Text(
-                    text = movie.releasedDate ?: "Unknown date",
+                    text = formatDate(movie.releasedDate ?: "Unknown date"),
                     fontSize = 12.sp,
                     color = Color.LightGray,
                     modifier = Modifier.padding(start = 5.dp)

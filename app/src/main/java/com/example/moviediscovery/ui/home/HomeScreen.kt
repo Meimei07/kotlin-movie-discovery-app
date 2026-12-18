@@ -38,6 +38,9 @@ import androidx.navigation.NavHostController
 import com.example.moviediscovery.R
 import com.example.moviediscovery.navigation.AppRoutes
 import com.example.moviediscovery.ui.auth.AuthViewModel
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @Composable
 fun HomeScreen(
@@ -220,5 +223,17 @@ fun HomeScreen(
                 }
             }
         }
+    }
+}
+
+// given date should be 2026-01-01
+// formatted date is 01 Jan 2026
+fun formatDate(date: String): String {
+    return try {
+        val parsedDate = LocalDate.parse(date)
+        val formatter  = DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH)
+        parsedDate.format(formatter)
+    } catch (e: Exception) {
+        date // Fallback to original string if parsing fails
     }
 }

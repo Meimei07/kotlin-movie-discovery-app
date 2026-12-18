@@ -133,7 +133,7 @@ fun PopularItem(movie: MovieModel, onClick: (MovieModel) -> Unit) {
                     modifier = Modifier.width(18.dp)
                 )
                 Text(
-                    text = movie.releaseDate ?: "Unknown date",
+                    text = formatDate(movie.releaseDate ?: "Unknown date"),
                     fontSize = 12.sp,
                     color = Color.LightGray,
                     modifier = Modifier.padding(start = 5.dp)

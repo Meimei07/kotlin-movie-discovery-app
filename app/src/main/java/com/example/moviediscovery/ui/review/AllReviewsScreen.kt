@@ -48,6 +48,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.moviediscovery.R
+import com.example.moviediscovery.models.ReviewModel
+import com.example.moviediscovery.ui.home.formatDate
 import kotlin.math.round
 
 @Composable
@@ -88,113 +90,14 @@ fun AllReviewsScreen(
     }
 
     ProvideTextStyle(value = LocalTextStyle.current.copy(fontSize = 14.sp, color = Color.White)) {
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxSize().padding(bottom = 50.dp)) {
             LazyColumn(
                 state = listState,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(horizontal = 15.dp),
             ) {
-                items(reviews, key = { it.id }) { review ->
-                    Column() {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                AsyncImage(
-                                    model = if (review.authorDetails.avatarPath != null)
-                                        "https://image.tmdb.org/t/p/original${review.authorDetails.avatarPath}"
-                                    else R.drawable.profile,
-                                    contentDescription = "Review author profile",
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .clip(CircleShape),
-                                )
-                                Column(
-                                    verticalArrangement = Arrangement.Center,
-                                    modifier = Modifier.padding(start = 10.dp),
-                                ) {
-                                    Text(
-                                        text = if (review.authorDetails.name != "") (review.authorDetails.name
-                                            ?: "Unknown") else "Unknown",
-                                        modifier = Modifier.offset(y = 3.dp),
-                                    )
-                                    Text(
-                                        text = "@${review.authorDetails.username}",
-                                        color = Color.Gray,
-                                        fontSize = 11.sp,
-                                        modifier = Modifier.offset(y = (-5).dp),
-                                    )
-                                }
-                            }
-
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(vertical = 6.dp),
-                            ) {
-                                Image(
-                                    painter = painterResource(R.drawable.star),
-                                    contentDescription = "star icon",
-                                    modifier = Modifier.size(20.dp),
-                                    colorFilter = ColorFilter.tint(Color.Red),
-                                )
-                                Text(
-                                    text = "${round(review.authorDetails.rating)}/10",
-                                    color = Color.Red,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(start = 7.dp),
-                                )
-                            }
-                        }
-
-                        FlowRow(
-                            modifier = Modifier
-                                .padding(vertical = 10.dp)
-                                .border(1.dp, Color.DarkGray, RoundedCornerShape(5.dp))
-                                .padding(10.dp),
-                        ) {
-                            var expanded by remember { mutableStateOf(false) }
-
-                            Text(
-                                text = review.content,
-                                fontSize = 12.sp,
-                                maxLines = if (expanded) Int.MAX_VALUE else 3,
-                            )
-
-                            if (!expanded) {
-                                Text(
-                                    text = "See more...",
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.LightGray,
-                                    textAlign = TextAlign.End,
-                                    modifier = Modifier
-                                        .clickable {
-                                            expanded = true
-                                        }
-                                        .fillMaxWidth(),
-                                )
-                            } else {
-                                Text(
-                                    text = "See less",
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.LightGray,
-                                    textDecoration = TextDecoration.Underline,
-                                    textAlign = TextAlign.End,
-                                    modifier = Modifier
-                                        .clickable {
-                                            expanded = false
-                                        }
-                                        .fillMaxWidth(),
-                                )
-                            }
-                        }
-                    }
-                }
+                items(reviews, key = { it.id }) { ReviewItem(it) }
 
                 if (isLoading && reviews.isNotEmpty()) {
                     item {
@@ -214,6 +117,120 @@ fun AllReviewsScreen(
             if (isLoading && reviews.isEmpty()) {
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             }
+        }
+    }
+}
+
+@Composable
+fun ReviewItem(review: ReviewModel) {
+    Column() {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AsyncImage(
+                    model = if (review.authorDetails.avatarPath != null)
+                        "https://image.tmdb.org/t/p/original${review.authorDetails.avatarPath}"
+                    else R.drawable.profile,
+                    contentDescription = "Review author profile",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape),
+                )
+                Column(
+                    verticalArrangement = Arrangement.Center,
+                    modifier = Modifier.padding(start = 10.dp),
+                ) {
+                    Text(
+                        text = if (review.authorDetails.name != "") (review.authorDetails.name
+                            ?: "Unknown") else "Unknown",
+                        modifier = Modifier.offset(y = 3.dp),
+                    )
+                    Text(
+                        text = "@${review.authorDetails.username}",
+                        color = Color.Gray,
+                        fontSize = 11.sp,
+                        modifier = Modifier.offset(y = (-5).dp),
+                    )
+                }
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(vertical = 6.dp),
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.star),
+                    contentDescription = "star icon",
+                    modifier = Modifier.size(20.dp),
+                    colorFilter = ColorFilter.tint(Color.Red),
+                )
+                Text(
+                    text = "${round(review.authorDetails.rating)}/10",
+                    color = Color.Red,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(start = 7.dp),
+                )
+            }
+        }
+
+        FlowRow(
+            modifier = Modifier
+                .padding(vertical = 10.dp)
+                .border(1.dp, Color.DarkGray, RoundedCornerShape(5.dp))
+                .padding(10.dp),
+        ) {
+            var expanded by remember { mutableStateOf(false) }
+            // True when the review is longer than 3 lines
+            var isLong by remember { mutableStateOf(false) }
+
+            Text(
+                text = review.content,
+                fontSize = 12.sp,
+                maxLines = if (expanded) Int.MAX_VALUE else 3,
+                onTextLayout = { result ->
+                    if(!expanded) isLong = result.hasVisualOverflow
+                },
+            )
+
+            Row {
+                Text(
+                    text = formatDate(review.createdAt.split("T")[0]),
+                    fontSize = 12.sp,
+                    color = Color.Gray,
+                    fontWeight = FontWeight.Bold,
+                )
+
+                // Short reviews get no toggle
+                if(isLong && !expanded) {
+                    Text(
+                        text = "See more...",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.LightGray,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.clickable {
+                            expanded = true
+                        }.fillMaxWidth(),
+                    )
+                } else if(isLong) {
+                    Text(
+                        text = "See less",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.LightGray,
+                        textDecoration = TextDecoration.Underline,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.clickable {
+                            expanded = false
+                        }.fillMaxWidth(),
+                    )
+                }
+            }
+
         }
     }
 }

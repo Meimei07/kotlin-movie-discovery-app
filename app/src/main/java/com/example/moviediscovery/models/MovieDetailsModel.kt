@@ -44,6 +44,7 @@ data class TrailerModel(
 data class ReviewModel(
     val id: String,
     val content: String,
+    @SerializedName("created_at") val createdAt: String,
     @SerializedName("author_details") val authorDetails: AuthorDetailsModel,
 ) {
     data class AuthorDetailsModel(
