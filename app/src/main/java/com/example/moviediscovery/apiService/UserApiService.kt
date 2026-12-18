@@ -24,7 +24,7 @@ interface UserApiService {
     @PUT("users/")
     suspend fun updateUser(
         @Header("Authorization") token: String,
-        @Body payload: UpdateNameRequest,
+        @Body payload: Any,
     ): Response<Nothing>
 
     @DELETE("users/")

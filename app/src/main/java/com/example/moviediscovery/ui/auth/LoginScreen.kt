@@ -270,7 +270,7 @@ fun LoginScreen(
                 )
 
                 TextButton(
-                    onClick = { navController.navigate("register") },
+                    onClick = { navController.navigate(AppRoutes.Register) },
                     modifier = Modifier.offset((-7).dp),
                 ) {
                     Text(

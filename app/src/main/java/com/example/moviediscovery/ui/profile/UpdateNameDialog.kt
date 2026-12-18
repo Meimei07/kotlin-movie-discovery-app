@@ -28,6 +28,7 @@ fun UpdateNameDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     isUpdating: Boolean,
+    nameError: String?,
     error: String?,
 ) {
     AlertDialog(
@@ -41,7 +42,7 @@ fun UpdateNameDialog(
                     onValueChange = onNameChange,
                     placeholder = { Text("Name", fontSize = 14.sp, color = Color.LightGray) },
                     singleLine = true,
-                    supportingText = { error?.let { Text(it, color = Color.Red, fontWeight = FontWeight.Bold) } },
+                    supportingText = { nameError?.let { Text(it, color = Color.Red, fontWeight = FontWeight.Bold) } },
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Text,
                         imeAction = ImeAction.Done,
@@ -64,6 +65,16 @@ fun UpdateNameDialog(
                     ),
                     modifier = Modifier.fillMaxWidth(),
                 )
+
+                if(nameError?.isEmpty() == true) {
+                    error?.let {
+                        Text(
+                            text = error,
+                            color = Color.Red,
+                            fontSize = 12.sp,
+                        )
+                    }
+                }
             }
         },
         confirmButton = {
@@ -71,7 +82,7 @@ fun UpdateNameDialog(
                 onClick = onConfirm,
                 enabled = !isUpdating,
             ) {
-                Text("Update", color = Color.Green, fontWeight = FontWeight.Black)
+                Text(if(isUpdating) "Updating..." else "Update", color = Color.Green, fontWeight = FontWeight.Black)
             }
         },
         dismissButton = {
