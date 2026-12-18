@@ -14,5 +14,5 @@ data class MovieModel(
 
 data class GenreModel(
     val id: Int,
-    val name: String
+    val name: String,
 )
