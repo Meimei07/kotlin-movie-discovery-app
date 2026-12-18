@@ -5,7 +5,7 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.moviediscovery.TokenManager
-import com.example.moviediscovery.authApi
+import com.example.moviediscovery.apiService.authApi
 import com.example.moviediscovery.models.LoginModel
 import com.example.moviediscovery.models.RegisterModel
 import com.google.gson.annotations.SerializedName

@@ -1,5 +1,6 @@
-package com.example.moviediscovery
+package com.example.moviediscovery.apiService
 
+import com.example.moviediscovery.BuildConfig
 import com.example.moviediscovery.models.LoginModel
 import com.example.moviediscovery.models.RegisterModel
 import com.example.moviediscovery.ui.auth.ForgetPasswordRequest

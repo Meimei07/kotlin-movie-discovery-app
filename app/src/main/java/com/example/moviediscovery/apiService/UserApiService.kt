@@ -1,5 +1,6 @@
-package com.example.moviediscovery
+package com.example.moviediscovery.apiService
 
+import com.example.moviediscovery.BuildConfig
 import com.example.moviediscovery.ui.favourite.FavouriteMovieRequest
 import com.example.moviediscovery.ui.profile.UpdateNameRequest
 import com.google.gson.annotations.SerializedName

@@ -3,8 +3,8 @@ package com.example.moviediscovery.ui.credit
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.moviediscovery.CreditResponse
-import com.example.moviediscovery.movieApi
+import com.example.moviediscovery.apiService.CreditResponse
+import com.example.moviediscovery.apiService.movieApi
 import com.google.gson.annotations.SerializedName
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

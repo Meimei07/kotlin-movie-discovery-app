@@ -2,7 +2,7 @@ package com.example.moviediscovery.ui.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.moviediscovery.authApi
+import com.example.moviediscovery.apiService.authApi
 import com.google.gson.annotations.SerializedName
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow

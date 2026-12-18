@@ -1,5 +1,6 @@
-package com.example.moviediscovery
+package com.example.moviediscovery.apiService
 
+import com.example.moviediscovery.BuildConfig
 import com.example.moviediscovery.models.CastModel
 import com.example.moviediscovery.models.CrewModel
 import com.example.moviediscovery.models.GenreModel

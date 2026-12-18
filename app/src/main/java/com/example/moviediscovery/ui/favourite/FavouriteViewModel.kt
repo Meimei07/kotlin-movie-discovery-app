@@ -5,8 +5,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.moviediscovery.TokenManager
 import com.example.moviediscovery.models.MovieDetailsModel
-import com.example.moviediscovery.movieApi
-import com.example.moviediscovery.userApi
+import com.example.moviediscovery.apiService.movieApi
+import com.example.moviediscovery.apiService.userApi
 import com.google.gson.annotations.SerializedName
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
