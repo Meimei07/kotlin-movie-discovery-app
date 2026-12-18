@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.example.moviediscovery.R
+import com.example.moviediscovery.navigation.AppRoutes
 
 @Composable
 fun LoginScreen(
@@ -70,8 +71,8 @@ fun LoginScreen(
             val success = viewModel.getUser()
             viewModel.resetUiStates()
 
-            navController.navigate(if(success) "main" else "login") {
-                popUpTo("login") { inclusive = true }
+            navController.navigate(if(success) AppRoutes.MainGraph else AppRoutes.Login) {
+                popUpTo<AppRoutes.Login> { inclusive = true }
             }
             Toast.makeText(context, "Logged In!", Toast.LENGTH_SHORT).show()
         }
@@ -210,7 +211,7 @@ fun LoginScreen(
             }
 
             // Forget password btn
-            TextButton({ navController.navigate("forget-password") }) {
+            TextButton({ navController.navigate(AppRoutes.ForgetPassword) }) {
                 Text(
                     text = "Forget password",
                     fontWeight = FontWeight.Bold,

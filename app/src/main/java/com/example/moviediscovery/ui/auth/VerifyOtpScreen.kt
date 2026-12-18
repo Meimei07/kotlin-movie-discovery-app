@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.example.moviediscovery.R
+import com.example.moviediscovery.navigation.AppRoutes
 
 @Composable
 fun VerifyOtpScreen(
@@ -59,7 +60,7 @@ fun VerifyOtpScreen(
 
     LaunchedEffect(uiState) {
         if(uiState is VerifyOtpUiState.Success) {
-            navController.navigate("reset-password")
+            navController.navigate(AppRoutes.ResetPassword)
             viewModel.resetUiStates()
             Toast.makeText(context, "OTP verified success", Toast.LENGTH_SHORT).show()
         }

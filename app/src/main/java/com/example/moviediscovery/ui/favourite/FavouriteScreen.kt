@@ -46,6 +46,7 @@ import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
 import com.example.moviediscovery.R
 import com.example.moviediscovery.models.MovieDetailsModel
+import com.example.moviediscovery.navigation.AppRoutes
 import com.example.moviediscovery.ui.auth.AuthViewModel
 import kotlin.math.round
 
@@ -73,7 +74,7 @@ fun FavouriteScreen(
         favouriteViewModel.event.collect { event ->
             when(event) {
                 is FavouriteViewModel.UiEvent.NavigateToDetails -> {
-                    navController.navigate("movie-details/${event.id}")
+                    navController.navigate(AppRoutes.MovieDetails(event.id))
                 }
             }
         }

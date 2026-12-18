@@ -58,6 +58,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
 import com.example.moviediscovery.R
+import com.example.moviediscovery.navigation.AppRoutes
 import com.example.moviediscovery.ui.auth.AuthViewModel
 import com.example.moviediscovery.ui.credit.CastItem
 import com.example.moviediscovery.ui.credit.CrewItem
@@ -96,13 +97,13 @@ fun MovieDetailsScreen(
         movieDetailsViewModel.event.collect { event ->
             when(event) {
                 is MovieDetailsViewModel.UiEvent.NavigateToAllReviews -> {
-                    navController.navigate("reviews/${event.movieId}")
+                    navController.navigate(AppRoutes.MovieReviews(event.movieId))
                 }
                 is MovieDetailsViewModel.UiEvent.NavigateToAllCasts -> {
-                    navController.navigate("credits/cast/${event.movieId}")
+                    navController.navigate(AppRoutes.MovieCredits("cast", event.movieId))
                 }
                 is MovieDetailsViewModel.UiEvent.NavigateToAllCrews -> {
-                    navController.navigate("credits/crew/${event.movieId}")
+                    navController.navigate(AppRoutes.MovieCredits("crew", event.movieId))
                 }
             }
         }
@@ -292,7 +293,7 @@ fun MovieDetailsScreen(
                             Column(modifier = Modifier.padding(start = 5.dp)) {
                                 Text(text = "IMDB Rating")
                                 Text(
-                                    text = "${round(movie?.rating ?: 0.0)}/10",
+                                    text = "${round(movie?.rating ?: 0.0)}/10 IMDb",
                                     color = Color.Red,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.offset(y = (-3.dp)),

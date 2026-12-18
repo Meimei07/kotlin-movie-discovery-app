@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.example.moviediscovery.R
+import com.example.moviediscovery.navigation.AppRoutes
 
 @Composable
 fun ResetPasswordScreen(
@@ -69,8 +70,8 @@ fun ResetPasswordScreen(
         if(uiState is ResetPasswordUiState.Success) {
             Toast.makeText(context, "Password reset success", Toast.LENGTH_SHORT).show()
             viewModel.resetAll()
-            navController.navigate("login") {
-                popUpTo("auth") { inclusive = true }
+            navController.navigate(AppRoutes.Login) {
+                popUpTo<AppRoutes.AuthGraph> { inclusive = true }
             }
         }
     }

@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.example.moviediscovery.R
+import com.example.moviediscovery.navigation.AppRoutes
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -40,8 +41,8 @@ fun SplashScreen(
 
         // If is authenticated and successfully get auth user info, navigate to main
         // Else navigate to auth
-        navController.navigate(if(success) "main" else "auth") {
-            popUpTo("splash") { inclusive = true }
+        navController.navigate(if(success) AppRoutes.MainGraph else AppRoutes.AuthGraph) {
+            popUpTo<AppRoutes.Splash> { inclusive = true }
         }
     }
 

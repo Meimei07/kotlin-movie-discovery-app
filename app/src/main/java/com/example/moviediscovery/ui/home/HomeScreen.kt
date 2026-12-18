@@ -1,6 +1,5 @@
 package com.example.moviediscovery.ui.home
 
-import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -31,15 +30,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.moviediscovery.R
+import com.example.moviediscovery.navigation.AppRoutes
 import com.example.moviediscovery.ui.auth.AuthViewModel
-import com.example.moviediscovery.ui.auth.LogoutUiState
 
 @Composable
 fun HomeScreen(
@@ -57,10 +55,10 @@ fun HomeScreen(
         homeViewModel.event.collect { event ->
             when(event) {
                 is HomeViewModel.UiEvent.NavigateToDetails -> {
-                    navController.navigate("movie-details/${event.id}")
+                    navController.navigate(AppRoutes.MovieDetails(event.id))
                 }
                 is HomeViewModel.UiEvent.NavigateToAllMovies -> {
-                    navController.navigate("all-movies/${event.type}")
+                    navController.navigate(AppRoutes.AllMovies(event.type))
                 }
             }
         }

@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.example.moviediscovery.R
+import com.example.moviediscovery.navigation.AppRoutes
 
 @Composable
 fun ForgetPasswordScreen(
@@ -58,7 +59,7 @@ fun ForgetPasswordScreen(
 
     LaunchedEffect(uiState) {
         if(uiState is ForgetPasswordUiState.Success) {
-            navController.navigate("verify-otp")
+            navController.navigate(AppRoutes.VerifyOtp)
             viewModel.resetUiStates()
             Toast.makeText(context, "OTP has been sent", Toast.LENGTH_SHORT).show()
         }

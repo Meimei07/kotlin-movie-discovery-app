@@ -146,7 +146,7 @@ fun MovieDetailsSkeleton(navController: NavHostController) {
                     Column(modifier = Modifier.padding(start = 5.dp)) {
                         Text(text = "IMDB Rating")
                         Text(
-                            text = "—/10",
+                            text = "—/10 IMDb",
                             color = Color.Red,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.offset(y = (-3).dp),

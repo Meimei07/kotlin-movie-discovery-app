@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import com.example.moviediscovery.navigation.AppRoutes
 
 @Composable
 fun AllMoviesScreen(
@@ -88,10 +89,10 @@ fun AllMoviesScreen(
         viewModel.event.collect { event ->
             when(event) {
                 is HomeViewModel.UiEvent.NavigateToDetails -> {
-                    navController.navigate("movie-details/${event.id}")
+                    navController.navigate(AppRoutes.MovieDetails(event.id))
                 }
                 is HomeViewModel.UiEvent.NavigateToAllMovies -> {
-                    navController.navigate("all-movies/${event.type}")
+                    navController.navigate(AppRoutes.AllMovies(event.type))
                 }
             }
         }

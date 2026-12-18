@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.moviediscovery.R
+import com.example.moviediscovery.navigation.AppRoutes
 import com.example.moviediscovery.ui.auth.AuthViewModel
 import com.example.moviediscovery.ui.auth.LogoutUiState
 
@@ -60,8 +61,8 @@ fun ProfileScreen(
         when(logoutUiState) {
             is LogoutUiState.Success -> {
                 authViewModel.resetUiStates()
-                navController.navigate("login") {
-                    popUpTo("main") { inclusive = true }
+                navController.navigate(AppRoutes.Login) {
+                    popUpTo<AppRoutes.MainGraph> { inclusive = true }
                 }
                 Toast.makeText(context, "Logout!", Toast.LENGTH_SHORT).show()
             }
@@ -75,8 +76,8 @@ fun ProfileScreen(
         when(deleteAccountUiState) {
             is DeleteAccountUiState.Success -> {
                 profileViewModel.resetDeleteAccountUiState()
-                navController.navigate("login") {
-                    popUpTo("main") { inclusive = true }
+                navController.navigate(AppRoutes.Login) {
+                    popUpTo<AppRoutes.MainGraph> { inclusive = true }
                 }
                 Toast.makeText(context, "Account deleted", Toast.LENGTH_SHORT).show()
             }
@@ -192,7 +193,7 @@ fun ProfileScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 15.dp)
-                        .clickable { navController.navigate("favourite") },
+                        .clickable { navController.navigate(AppRoutes.Favourite) },
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(

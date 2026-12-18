@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.moviediscovery.R
+import com.example.moviediscovery.navigation.AppRoutes
 import com.example.moviediscovery.ui.home.NowPlayingItem
 
 @Composable
@@ -53,7 +54,7 @@ fun SearchScreen(
         viewModel.event.collect { event ->
             when(event) {
                 is SearchViewModel.UiEvent.NavigateToDetails -> {
-                    navController.navigate("movie-details/${event.id}")
+                    navController.navigate(AppRoutes.MovieDetails(event.id))
                 }
             }
         }
